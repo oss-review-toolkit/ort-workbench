@@ -20,7 +20,7 @@ class PackageDetailsViewModel(private val ortModel: OrtModel, private val pkgId:
 @Composable
 fun PackageDetailsPresenter(ortModel: OrtModel, pkgId: Identifier): PackageDetailsState {
     val api by ortModel.api.collectAsState()
-    val packageInfo = remember(pkgId) {
+    val packageInfo = remember(api, pkgId) {
         val pkg = api.getCuratedPackageOrProject(pkgId)
         val project = api.getProject(pkgId)
 
