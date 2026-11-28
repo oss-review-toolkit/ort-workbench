@@ -5,10 +5,14 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -76,16 +80,25 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
     init {
         scope.launch {
             combine(
-                settings.map { it.ortConfigDir },
-                _ortResult
-            ) { configDir, ortResult ->
-                if (ortResult != null) {
-                    _state.value = OrtApiState.PROCESSING_RESULT
-                    createOrtApi(configDir, ortResult)
-                } else {
-                    null
+                settings.map { it.ortConfigDir }.distinctUntilChanged(),
+                _ortResult,
+                _useOnlyResolvedConfiguration
+            ) { configDir, ortResult, useOnlyResolvedConfiguration ->
+                Triple(configDir, ortResult, useOnlyResolvedConfiguration)
+            }.collectLatest { (configDir, ortResult, useOnlyResolvedConfiguration) ->
+                // While no result is available, the state is managed by loadOrtResult().
+                if (ortResult == null) {
+                    _api.value = OrtApi.EMPTY
+                    return@collectLatest
                 }
-            }.collect { api ->
+
+                _state.value = OrtApiState.PROCESSING_RESULT
+
+                val api = createOrtApi(configDir, ortResult, useOnlyResolvedConfiguration)
+
+                // Discard the result if the inputs changed in the meantime.
+                ensureActive()
+
                 if (api == null) {
                     _api.value = OrtApi.EMPTY
                     _state.value = OrtApiState.UNINITIALIZED
@@ -142,79 +155,69 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
         }
     }
 
-    suspend fun switchUseOnlyResolvedConfiguration() {
-        _useOnlyResolvedConfiguration.value = !_useOnlyResolvedConfiguration.value
-        _ortResult.value?.let { ortResult ->
-            _state.value = OrtApiState.PROCESSING_RESULT
-            val newApi = createOrtApi(settings.value.ortConfigDir, ortResult)
-            if (newApi == null) {
-                _api.value = OrtApi.EMPTY
-                _state.value = OrtApiState.UNINITIALIZED
-            } else {
-                _api.value = newApi
-                _state.value = OrtApiState.READY
-            }
-        }
+    fun switchUseOnlyResolvedConfiguration() {
+        _useOnlyResolvedConfiguration.update { !it }
     }
 
-    private fun createOrtApi(configDirPath: String, result: OrtResult): OrtApi? = runCatching {
-        val configDir = File(configDirPath)
+    private fun createOrtApi(configDirPath: String, result: OrtResult, useOnlyResolvedConfiguration: Boolean): OrtApi? =
+        runCatching {
+            val configDir = File(configDirPath)
 
-        val ortConfigFile = configDir.resolve(ORT_CONFIG_FILENAME)
-        val config = ortConfigFile.takeIf { it.isFile }?.let { OrtConfiguration.load(file = it) }
-            ?: OrtConfiguration()
+            val ortConfigFile = configDir.resolve(ORT_CONFIG_FILENAME)
+            val config = ortConfigFile.takeIf { it.isFile }?.let { OrtConfiguration.load(file = it) }
+                ?: OrtConfiguration()
 
-        LicenseFilePatterns.configure(config.licenseFilePatterns)
+            LicenseFilePatterns.configure(config.licenseFilePatterns)
 
-        val copyrightGarbage =
-            configDir.resolve(ORT_COPYRIGHT_GARBAGE_FILENAME).takeIf { it.isFile }?.readValue()
-                ?: CopyrightGarbage()
+            val copyrightGarbage =
+                configDir.resolve(ORT_COPYRIGHT_GARBAGE_FILENAME).takeIf { it.isFile }?.readValue()
+                    ?: CopyrightGarbage()
 
-        val fileArchiver = runCatching {
-            config.scanner.archive.createFileArchiver()
-        }.getOrElse {
-            logger.warn {
-                "Failed to create the configured scanner file archiver, falling back to the default one."
+            val fileArchiver = runCatching {
+                config.scanner.archive.createFileArchiver()
+            }.getOrElse {
+                logger.warn {
+                    "Failed to create the configured scanner file archiver, falling back to the default one."
+                }
+
+                FileArchiverConfiguration().createFileArchiver()
             }
 
-            FileArchiverConfiguration().createFileArchiver()
-        }
+            val packageConfigurationsDir = configDir.resolve(ORT_PACKAGE_CONFIGURATIONS_DIRNAME)
 
-        val packageConfigurationsDir = configDir.resolve(ORT_PACKAGE_CONFIGURATIONS_DIRNAME)
+            // The license info resolver only takes the package configurations from the resolved configuration of the
+            // ORT result into account, so add the local package configurations to the result if they should be used.
+            val effectiveResult = if (useOnlyResolvedConfiguration || !packageConfigurationsDir.isDirectory) {
+                result
+            } else {
+                val packageConfigurationProvider = CompositePackageConfigurationProvider(
+                    SimplePackageConfigurationProvider(
+                        configurations = result.resolvedConfiguration.packageConfigurations.orEmpty()
+                    ),
+                    DirPackageConfigurationProvider(packageConfigurationsDir)
+                )
 
-        // The license info resolver only takes the package configurations from the resolved configuration of the ORT
-        // result into account, so add the local package configurations to the result if they should be used.
-        val effectiveResult = if (useOnlyResolvedConfiguration.value || !packageConfigurationsDir.isDirectory) {
-            result
-        } else {
-            val packageConfigurationProvider = CompositePackageConfigurationProvider(
-                SimplePackageConfigurationProvider(
-                    configurations = result.resolvedConfiguration.packageConfigurations.orEmpty()
-                ),
-                DirPackageConfigurationProvider(packageConfigurationsDir)
+                result.withPackageConfigurations(packageConfigurationProvider)
+            }
+
+            val licenseInfoResolver = effectiveResult.createLicenseInfoResolver(
+                copyrightGarbage,
+                config.addAuthorsToCopyrights,
+                fileArchiver
             )
 
-            result.withPackageConfigurations(packageConfigurationProvider)
-        }
+            val resolutionsFile = configDir.resolve(ORT_RESOLUTIONS_FILENAME)
+            val resolutionProvider = DefaultResolutionProvider.create(
+                effectiveResult,
+                resolutionsFile.takeUnless { useOnlyResolvedConfiguration }
+            )
 
-        val licenseInfoResolver = effectiveResult.createLicenseInfoResolver(
-            copyrightGarbage,
-            config.addAuthorsToCopyrights,
-            fileArchiver
-        )
-
-        val resolutionsFile = configDir.resolve(ORT_RESOLUTIONS_FILENAME)
-        val resolutionProvider = DefaultResolutionProvider.create(
-            effectiveResult,
-            resolutionsFile.takeUnless { useOnlyResolvedConfiguration.value }
-        )
-
-        OrtApi(effectiveResult, config, licenseInfoResolver, resolutionProvider)
-    }.onFailure {
-        // TODO: Provide more context where exactly the error occurred, e.g. which config file failed to parse.
-        _error.value = "Could not process ORT result: ${it.message}"
-        LicenseFilePatterns.configure(LicenseFilePatterns.DEFAULT)
-    }.getOrNull()
+            OrtApi(effectiveResult, config, licenseInfoResolver, resolutionProvider)
+        }.onFailure {
+            // TODO: Provide more context where exactly the error occurred, e.g. which config file failed to parse.
+            _error.value = "Could not process ORT result: ${it.message}"
+            LicenseFilePatterns.configure(LicenseFilePatterns.DEFAULT)
+        }.getOrNull()
 }
 
 /**

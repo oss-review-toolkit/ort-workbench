@@ -160,7 +160,6 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value ?: return
     val apiState by ortModel.state.collectAsState()
-    val scope = rememberCoroutineScope()
 
     val navController = ortModel.navController
 
@@ -186,9 +185,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
                     currentMenuItem,
                     apiState,
                     useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
-                    onSwitchUseOnlyResolvedConfiguration = {
-                        scope.launch { ortModel.switchUseOnlyResolvedConfiguration() }
-                    },
+                    onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
                     onSelectMenuItem = { selectMenuItem(controller, ortModel, navController, it) }
                 )
 
