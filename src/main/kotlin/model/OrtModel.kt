@@ -23,11 +23,11 @@ import org.ossreviewtoolkit.model.config.FileArchiverConfiguration
 import org.ossreviewtoolkit.model.config.LicenseFilePatterns
 import org.ossreviewtoolkit.model.config.OrtConfiguration
 import org.ossreviewtoolkit.model.config.createFileArchiver
-import org.ossreviewtoolkit.model.licenses.DefaultLicenseInfoProvider
 import org.ossreviewtoolkit.model.readValue
 import org.ossreviewtoolkit.model.utils.DefaultResolutionProvider
 import org.ossreviewtoolkit.model.utils.createLicenseInfoResolver
 import org.ossreviewtoolkit.plugins.packageconfigurationproviders.api.CompositePackageConfigurationProvider
+import org.ossreviewtoolkit.plugins.packageconfigurationproviders.api.PackageConfigurationProvider
 import org.ossreviewtoolkit.plugins.packageconfigurationproviders.api.SimplePackageConfigurationProvider
 import org.ossreviewtoolkit.plugins.packageconfigurationproviders.dir.DirPackageConfigurationProvider
 import org.ossreviewtoolkit.utils.ort.ORT_CONFIG_FILENAME
@@ -180,23 +180,24 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
             FileArchiverConfiguration().createFileArchiver()
         }
 
-        val resolvedPackageConfigurationProvider = SimplePackageConfigurationProvider(
-            configurations = result.resolvedConfiguration.packageConfigurations.orEmpty()
-        )
         val packageConfigurationsDir = configDir.resolve(ORT_PACKAGE_CONFIGURATIONS_DIRNAME)
 
-        val packageConfigurationProvider =
-            if (useOnlyResolvedConfiguration.value || !packageConfigurationsDir.isDirectory) {
-                resolvedPackageConfigurationProvider
-            } else {
-                CompositePackageConfigurationProvider(
-                    resolvedPackageConfigurationProvider,
-                    DirPackageConfigurationProvider(packageConfigurationsDir)
-                )
-            }
+        // The license info resolver only takes the package configurations from the resolved configuration of the ORT
+        // result into account, so add the local package configurations to the result if they should be used.
+        val effectiveResult = if (useOnlyResolvedConfiguration.value || !packageConfigurationsDir.isDirectory) {
+            result
+        } else {
+            val packageConfigurationProvider = CompositePackageConfigurationProvider(
+                SimplePackageConfigurationProvider(
+                    configurations = result.resolvedConfiguration.packageConfigurations.orEmpty()
+                ),
+                DirPackageConfigurationProvider(packageConfigurationsDir)
+            )
 
-        val licenseInfoProvider = DefaultLicenseInfoProvider(result)
-        val licenseInfoResolver = result.createLicenseInfoResolver(
+            result.withPackageConfigurations(packageConfigurationProvider)
+        }
+
+        val licenseInfoResolver = effectiveResult.createLicenseInfoResolver(
             copyrightGarbage,
             config.addAuthorsToCopyrights,
             fileArchiver
@@ -204,25 +205,29 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
 
         val resolutionsFile = configDir.resolve(ORT_RESOLUTIONS_FILENAME)
         val resolutionProvider = DefaultResolutionProvider.create(
-            result,
+            effectiveResult,
             resolutionsFile.takeUnless { useOnlyResolvedConfiguration.value }
         )
 
-        OrtApi(
-            result,
-            config,
-            copyrightGarbage,
-            fileArchiver,
-            licenseInfoProvider,
-            licenseInfoResolver,
-            packageConfigurationProvider,
-            resolutionProvider
-        )
+        OrtApi(effectiveResult, config, licenseInfoResolver, resolutionProvider)
     }.onFailure {
         // TODO: Provide more context where exactly the error occurred, e.g. which config file failed to parse.
         _error.value = "Could not process ORT result: ${it.message}"
         LicenseFilePatterns.configure(LicenseFilePatterns.DEFAULT)
     }.getOrNull()
+}
+
+/**
+ * Return a copy of this [OrtResult] whose resolved configuration contains the package configurations that the
+ * [provider] returns for the scanned provenances of all packages. This mirrors how ORT itself resolves package
+ * configurations.
+ */
+private fun OrtResult.withPackageConfigurations(provider: PackageConfigurationProvider): OrtResult {
+    val packageConfigurations = scanner?.getAllScanResults().orEmpty().flatMap { (id, scanResults) ->
+        scanResults.flatMap { scanResult -> provider.getPackageConfigurations(id, scanResult.provenance) }
+    }.distinct().sortedBy { it.id }
+
+    return copy(resolvedConfiguration = resolvedConfiguration.copy(packageConfigurations = packageConfigurations))
 }
 
 data class WorkbenchSettings(
