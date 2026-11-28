@@ -97,7 +97,6 @@ data class IssuesFilter(
         && matchStringContains(text, issue.id.toCoordinates(), issue.source, issue.message)
         && matchValue(tool.selectedItem, issue.tool)
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun updateOptions(identifiers: List<Identifier>, sources: List<String>) = IssuesFilter(
         identifier = identifier.updateOptions(identifiers),
         resolutionStatus = resolutionStatus.updateOptions(ResolutionStatus.entries),

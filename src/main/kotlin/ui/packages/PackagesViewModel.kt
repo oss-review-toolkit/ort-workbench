@@ -187,7 +187,6 @@ data class PackagesFilter(
         && matchVulnerabilityStatus(vulnerabilityStatus.selectedItem, pkg.vulnerabilities)
         && matchExclusionStatus(exclusionStatus.selectedItem, pkg.isExcluded())
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun updateOptions(
         types: List<String>,
         namespaces: List<String>,

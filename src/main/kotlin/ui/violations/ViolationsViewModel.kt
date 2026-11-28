@@ -117,7 +117,6 @@ data class ViolationsFilter(
             ) + violation.licenseSources.map { it.name }
         )
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun updateOptions(identifiers: List<Identifier>, licenses: List<SpdxSingleLicenseExpression>, rules: List<String>) =
         ViolationsFilter(
             identifier = identifier.updateOptions(identifiers),
