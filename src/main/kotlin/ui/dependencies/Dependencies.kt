@@ -271,7 +271,7 @@ fun DependencyItem(item: TreeItem<DependencyTreeItem>, isSelected: Boolean) {
 @Composable
 fun ProjectDetails(item: DependencyTreeProject) {
     val scrollState = rememberScrollState()
-    val pkg = remember { item.project.toPackage() }
+    val pkg = remember(item.project) { item.project.toPackage() }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(15.dp)) {
@@ -487,7 +487,9 @@ fun CopyrightSection(pkg: Package, resolvedLicense: ResolvedLicenseInfo?) {
     Expandable(header = {
         CaptionedText("AUTHORS", pkg.authors.joinToString())
     }) {
-        val copyrights = remember(pkg.id) { resolvedLicense?.getCopyrights().orEmpty().joinToString(separator = "\n") }
+        val copyrights = remember(resolvedLicense) {
+            resolvedLicense?.getCopyrights().orEmpty().joinToString(separator = "\n")
+        }
         CaptionedText("COPYRIGHTS", copyrights, modifier = Modifier.padding(top = 10.dp))
     }
 }
@@ -495,13 +497,13 @@ fun CopyrightSection(pkg: Package, resolvedLicense: ResolvedLicenseInfo?) {
 @Composable
 fun LicenseSection(pkg: Package, resolvedLicense: ResolvedLicenseInfo?) {
     Expandable(header = {
-        val effectiveLicense = remember(resolvedLicense?.licenseInfo) {
+        val effectiveLicense = remember(resolvedLicense) {
             resolvedLicense?.effectiveLicense(LicenseView.CONCLUDED_OR_DECLARED_AND_DETECTED)
         }
 
         CaptionedText("EFFECTIVE LICENSE", effectiveLicense.toStringOrDash())
     }) {
-        val detectedLicense = remember(pkg.id) { resolvedLicense?.effectiveLicense(LicenseView.ONLY_DETECTED) }
+        val detectedLicense = remember(resolvedLicense) { resolvedLicense?.effectiveLicense(LicenseView.ONLY_DETECTED) }
 
         Column(
             modifier = Modifier.padding(top = 10.dp),
