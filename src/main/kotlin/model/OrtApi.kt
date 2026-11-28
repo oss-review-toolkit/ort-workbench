@@ -22,49 +22,33 @@ import org.ossreviewtoolkit.model.Severity
 import org.ossreviewtoolkit.model.config.CopyrightGarbage
 import org.ossreviewtoolkit.model.config.OrtConfiguration
 import org.ossreviewtoolkit.model.config.createFileArchiver
-import org.ossreviewtoolkit.model.licenses.DefaultLicenseInfoProvider
-import org.ossreviewtoolkit.model.licenses.LicenseInfoProvider
 import org.ossreviewtoolkit.model.licenses.LicenseInfoResolver
 import org.ossreviewtoolkit.model.licenses.ResolvedLicenseInfo
 import org.ossreviewtoolkit.model.utils.DefaultResolutionProvider
-import org.ossreviewtoolkit.model.utils.FileArchiver
 import org.ossreviewtoolkit.model.utils.ResolutionProvider
 import org.ossreviewtoolkit.model.utils.createLicenseInfoResolver
-import org.ossreviewtoolkit.plugins.packageconfigurationproviders.api.PackageConfigurationProvider
 import org.ossreviewtoolkit.reporter.IssueStatistics
 import org.ossreviewtoolkit.workbench.utils.getOrZero
 
 class OrtApi(
     private val result: OrtResult,
     private val config: OrtConfiguration,
-    private val copyrightGarbage: CopyrightGarbage,
-    private val fileArchiver: FileArchiver?,
-    private val licenseInfoProvider: LicenseInfoProvider,
     private val licenseInfoResolver: LicenseInfoResolver,
-    private val packageConfigurationProvider: PackageConfigurationProvider?,
     private val resolutionProvider: ResolutionProvider
 ) {
     companion object {
         val EMPTY by lazy {
             val result = OrtResult.EMPTY
-            val copyrightGarbage = CopyrightGarbage()
             val config = OrtConfiguration()
-            val fileArchiver = config.scanner.archive.createFileArchiver()
-            val packageConfigurationProvider = null
-            val licenseInfoProvider = DefaultLicenseInfoProvider(result)
 
             OrtApi(
                 result,
                 config,
-                copyrightGarbage,
-                fileArchiver,
-                licenseInfoProvider,
                 result.createLicenseInfoResolver(
-                    copyrightGarbage,
+                    CopyrightGarbage(),
                     config.addAuthorsToCopyrights,
-                    fileArchiver
+                    config.scanner.archive.createFileArchiver()
                 ),
-                packageConfigurationProvider,
                 DefaultResolutionProvider()
             )
         }
