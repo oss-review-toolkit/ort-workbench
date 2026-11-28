@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,17 +63,39 @@ class WorkbenchController {
     }
 
     suspend fun openOrtResult(file: File) {
-        val newOrtModel = OrtModel(settings)
         val matchingModel = ortModels.value.find { it.info.value?.filePath == file.absolutePath }
 
         if (matchingModel != null) {
             // If the file was already loaded do not load it again but switch the selected model.
             _ortModel.value = matchingModel
-        } else {
-            _ortModels.value = mutex.withLock { _ortModels.value + newOrtModel }
-            _ortModel.value = newOrtModel
-            newOrtModel.loadOrtResult(file)
+            return
         }
+
+        _error.value = null
+
+        val previousOrtModel = ortModel.value
+        val newOrtModel = OrtModel(settings)
+
+        _ortModels.value = mutex.withLock { _ortModels.value + newOrtModel }
+        _ortModel.value = newOrtModel
+
+        if (!newOrtModel.loadOrtResult(file)) {
+            // Do not keep models for files that could not be loaded, but show the error instead.
+            _error.value = newOrtModel.error.value
+            _ortModels.update { it - newOrtModel }
+
+            // Only change the selection if no other model was selected in the meantime, e.g. by another concurrent
+            // load, and only restore the previous model if it was not removed in the meantime.
+            if (_ortModel.value == newOrtModel) {
+                _ortModel.value = previousOrtModel?.takeIf { it in _ortModels.value } ?: _ortModels.value.lastOrNull()
+            }
+
+            newOrtModel.navController.close()
+        }
+    }
+
+    fun clearError() {
+        _error.value = null
     }
 
     suspend fun updateSettings(settings: WorkbenchSettings) {
