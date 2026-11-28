@@ -50,7 +50,7 @@ sealed interface DependenciesState {
             if (searchCurrentHit < 0) searchCurrentHit = searchHits.size - 1
 
             if (searchCurrentHit > -1) {
-                treeState.expandItem(searchCurrentHit)
+                treeState.expandItem(searchHits[searchCurrentHit])
                 treeState.selectItem(searchHits[searchCurrentHit], isAutoSelected = true)
             }
         }
