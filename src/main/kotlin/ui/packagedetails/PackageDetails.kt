@@ -255,9 +255,9 @@ private fun PackageRepository(pkg: Package) {
 }
 
 @Composable
-private fun PackageCurations(curationedPackage: CuratedPackage) {
+private fun PackageCurations(curatedPackage: CuratedPackage) {
     PackageDetailsCard("Package Curations") {
-        if (curationedPackage.curations.isEmpty()) {
+        if (curatedPackage.curations.isEmpty()) {
             Text("No package curations were applied.")
         } else {
             // TODO: Show package curations.
