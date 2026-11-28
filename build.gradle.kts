@@ -93,7 +93,7 @@ compose {
             nativeDistributions {
                 targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
                 packageName = "ort-workbench"
-                packageVersion = "1.0.0"
+                packageVersion = project.version.toString()
 
                 val iconsRoot = project.file("src/main/composeResources/drawable")
 
