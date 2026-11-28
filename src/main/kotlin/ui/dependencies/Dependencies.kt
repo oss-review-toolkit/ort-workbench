@@ -412,7 +412,7 @@ private fun PackageDetailsPreview() {
             authors = sortedSetOf("Jane Doe", "John Doe"),
             declaredLicenses = sortedSetOf("Apache-2.0", "LicenseRef-esoteric-license"),
             declaredLicensesProcessed = ProcessedDeclaredLicense(
-                SpdxExpression.Companion.parse("Apache-2.0 AND LicenseRef-esoteric-license")
+                SpdxExpression.parse("Apache-2.0 AND LicenseRef-esoteric-license")
             ),
             concludedLicense = SpdxLicense.APACHE_2_0.toExpression(),
             description = "This is the example description of the example package.",
