@@ -64,7 +64,7 @@ sealed interface DependenciesState {
                 val trimmedSearch = search.trim()
 
                 _searchHits += treeState.items.mapIndexedNotNull { index, item ->
-                    if (item.node.value.name.contains(trimmedSearch)) index else null
+                    if (item.node.value.name.contains(trimmedSearch, ignoreCase = true)) index else null
                 }
             }
 
