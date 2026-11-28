@@ -1,6 +1,5 @@
 pluginManagement {
     repositories {
-        google()
         gradlePluginPortal()
         mavenCentral()
     }
@@ -15,7 +14,16 @@ rootProject.name = "ort-workbench"
 
 dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+
+    @Suppress("UnstableApiUsage")
     repositories {
+        google {
+            content {
+                includeGroupByRegex("androidx\\..*")
+            }
+        }
+
         mavenCentral()
     }
 

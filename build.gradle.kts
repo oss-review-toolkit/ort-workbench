@@ -16,21 +16,6 @@ plugins {
 group = "org.ossreviewtoolkit.workbench"
 version = "1.0.0"
 
-repositories {
-    google()
-    mavenCentral()
-
-    exclusiveContent {
-        forRepository {
-            maven("https://repo.gradle.org/gradle/libs-releases/")
-        }
-
-        filter {
-            includeGroup("org.gradle")
-        }
-    }
-}
-
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(libs.bundles.compose)
