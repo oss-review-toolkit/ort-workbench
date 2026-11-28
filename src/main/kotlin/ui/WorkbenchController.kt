@@ -108,8 +108,12 @@ class WorkbenchController {
     }
 
     private fun loadSettings() {
-        val settings =
-            settingsFile.takeIf { it.isFile }?.let { settingsMapper.readValue(it) } ?: WorkbenchSettings.default()
+        val settings = settingsFile.takeIf { it.isFile }?.let { file ->
+            runCatching { settingsMapper.readValue<WorkbenchSettings>(file) }.onFailure {
+                // Keep the invalid file so that it can be fixed manually, but continue with the default settings.
+                _error.value = "Could not load settings from ${file.absolutePath}, using the defaults: ${it.message}"
+            }.getOrNull()
+        } ?: WorkbenchSettings.default()
 
         _settings.value = settings
 
