@@ -15,6 +15,7 @@ import org.ossreviewtoolkit.utils.ort.ORT_EVALUATOR_RULES_FILENAME
 import org.ossreviewtoolkit.utils.ort.ORT_HOW_TO_FIX_TEXT_PROVIDER_FILENAME
 import org.ossreviewtoolkit.utils.ort.ORT_LICENSE_CLASSIFICATIONS_FILENAME
 import org.ossreviewtoolkit.utils.ort.ORT_PACKAGE_CONFIGURATIONS_DIRNAME
+import org.ossreviewtoolkit.utils.ort.ORT_PACKAGE_CURATIONS_DIRNAME
 import org.ossreviewtoolkit.utils.ort.ORT_PACKAGE_CURATIONS_FILENAME
 import org.ossreviewtoolkit.utils.ort.ORT_RESOLUTIONS_FILENAME
 import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
@@ -125,7 +126,7 @@ private val ORT_CONFIG_FILES = listOf(
         name = "Curations directory",
         description = "A directory containing package curation files.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/config-file-curations-yml.md",
-        fileName = ORT_PACKAGE_CONFIGURATIONS_DIRNAME,
+        fileName = ORT_PACKAGE_CURATIONS_DIRNAME,
         fileType = FileType.DIRECTORY
     ),
     OrtConfigFile(
