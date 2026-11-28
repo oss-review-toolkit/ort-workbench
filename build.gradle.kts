@@ -22,16 +22,6 @@ repositories {
 
     exclusiveContent {
         forRepository {
-            maven("https://androidx.dev/storage/compose-compiler/repository")
-        }
-
-        filter {
-            includeGroup("androidx.compose.compiler")
-        }
-    }
-
-    exclusiveContent {
-        forRepository {
             maven("https://repo.gradle.org/gradle/libs-releases/")
         }
 
