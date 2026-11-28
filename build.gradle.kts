@@ -120,7 +120,7 @@ compose {
                 packageName = "ort-workbench"
                 packageVersion = "1.0.0"
 
-                val iconsRoot = project.file("src/main/composeResources")
+                val iconsRoot = project.file("src/main/composeResources/drawable")
 
                 macOS {
                     iconFile = iconsRoot.resolve("app-icon.icns")
