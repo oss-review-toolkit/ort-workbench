@@ -449,7 +449,6 @@ private fun PackageDetailsPreview() {
     )
 
     Preview {
-        Text("test")
         PackageDetails(
             DependencyTreePackage(
                 id = pkg.metadata.id,
