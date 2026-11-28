@@ -117,7 +117,7 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
     fun updateNodes(roots: List<TreeNode<VALUE>>) {
         this.roots = roots
         val newItems = buildItems(roots, startExpanded = false)
-        val expandedByKey = items.toMutableList().associate { it.key to it.expanded }
+        val expandedByKey = items.associate { it.key to it.expanded }
 
         newItems.forEach { newItem ->
             if (expandedByKey[newItem.key] == true) newItem.expanded = true
