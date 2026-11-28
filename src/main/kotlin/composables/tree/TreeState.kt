@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 
 class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: Boolean = false) {
     var items = buildItems(roots, startExpanded)
+        private set
 
     var visibleItems by mutableStateOf(emptyList<TreeItem<VALUE>>())
         private set
