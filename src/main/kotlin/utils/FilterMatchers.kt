@@ -34,10 +34,10 @@ fun matchString(filter: String?, vararg values: String) = filter.isNullOrEmpty()
 fun matchString(filter: String?, values: Collection<String>) = filter.isNullOrEmpty() || filter in values
 
 fun matchStringContains(filter: String?, vararg values: String) =
-    filter.isNullOrEmpty() || values.any { it.contains(filter) }
+    filter.isNullOrEmpty() || values.any { it.contains(filter, ignoreCase = true) }
 
 fun matchStringContains(filter: String?, values: List<String>) =
-    filter.isNullOrEmpty() || values.any { it.contains(filter) }
+    filter.isNullOrEmpty() || values.any { it.contains(filter, ignoreCase = true) }
 
 fun <T> matchValue(filter: T?, value: T) = filter == null || filter == value
 
