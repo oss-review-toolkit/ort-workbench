@@ -6,12 +6,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Button
 import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -160,6 +166,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value ?: return
     val apiState by ortModel.state.collectAsState()
+    val error by controller.error.collectAsState()
 
     val navController = ortModel.navController
 
@@ -177,6 +184,8 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
                 onSelectModel = { controller.selectOrtModel(it) },
                 onCloseModel = { controller.closeOrtModel(it) }
             )
+
+            error?.let { ErrorBanner(it, onDismiss = controller::clearError) }
 
             Row {
                 val currentMenuItem = (backstackEntry.screen as? MainScreen)?.menuItem
@@ -233,7 +242,9 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value
     val apiState = ortModel?.state?.collectAsState()?.value
-    val error by controller.error.collectAsState()
+    val controllerError by controller.error.collectAsState()
+    val ortModelError = ortModel?.error?.collectAsState()?.value
+    val error = controllerError ?: ortModelError
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -255,7 +266,23 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
 
         error?.let {
             Card(backgroundColor = MaterialTheme.colors.error) {
-                Text(text = it)
+                Text(text = it, modifier = Modifier.padding(10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorBanner(message: String, onDismiss: () -> Unit) {
+    Surface(color = MaterialTheme.colors.error, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(message, modifier = Modifier.weight(1f))
+
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Default.Close, contentDescription = "Dismiss")
             }
         }
     }

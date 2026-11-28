@@ -92,6 +92,7 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
                     return@collectLatest
                 }
 
+                _error.value = null
                 _state.value = OrtApiState.PROCESSING_RESULT
 
                 val api = createOrtApi(configDir, ortResult, useOnlyResolvedConfiguration)
@@ -133,25 +134,26 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
         }
     }
 
-    suspend fun loadOrtResult(file: File) {
-        mutex.withLock {
-            withContext(Dispatchers.IO + NonCancellable) {
-                _ortResultFile.value = file
+    /**
+     * Load the ORT result from [file]. Return true on success, or false on failure, in which case [error] contains the
+     * reason.
+     */
+    suspend fun loadOrtResult(file: File): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO + NonCancellable) {
+            _ortResultFile.value = file
+            _error.value = null
+            _state.value = OrtApiState.LOADING_RESULT
 
-                _state.value = OrtApiState.LOADING_RESULT
+            // Reset the _ortResult to null before assigning a new value, otherwise no new value is emitted if the
+            // same file is loaded again.
+            _ortResult.value = null
 
-                // Reset the _ortResult to null before assigning a new value, otherwise no new value is emitted if the
-                // same file is loaded again.
-                _ortResult.value = null
-
-                runCatching {
-                    _ortResult.value = file.readValue<OrtResult>().withResolvedScopes()
-                }.onFailure {
-                    _error.value = "Could not load ORT result file '${file.absolutePath}': ${it.message}"
-                    _ortResult.value = OrtResult.EMPTY
-                    _state.value = OrtApiState.UNINITIALIZED
-                }
-            }
+            runCatching {
+                _ortResult.value = file.readValue<OrtResult>().withResolvedScopes()
+            }.onFailure {
+                _error.value = "Could not load ORT result file '${file.absolutePath}': ${it.message}"
+                _state.value = OrtApiState.UNINITIALIZED
+            }.isSuccess
         }
     }
 
