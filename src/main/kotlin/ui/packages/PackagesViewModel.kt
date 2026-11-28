@@ -21,7 +21,6 @@ import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.ResolvedIssue
 import org.ossreviewtoolkit.workbench.model.ResolvedRuleViolation
 import org.ossreviewtoolkit.workbench.model.ResolvedVulnerability
-import org.ossreviewtoolkit.workbench.utils.SpdxExpressionStringComparator
 import org.ossreviewtoolkit.workbench.utils.matchAnyValue
 import org.ossreviewtoolkit.workbench.utils.matchExclusionStatus
 import org.ossreviewtoolkit.workbench.utils.matchIssueStatus
@@ -29,6 +28,7 @@ import org.ossreviewtoolkit.workbench.utils.matchString
 import org.ossreviewtoolkit.workbench.utils.matchStringContains
 import org.ossreviewtoolkit.workbench.utils.matchViolationStatus
 import org.ossreviewtoolkit.workbench.utils.matchVulnerabilityStatus
+import org.ossreviewtoolkit.workbench.utils.spdxExpressionStringComparator
 
 class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
     private val defaultScope = CoroutineScope(Dispatchers.Default)
@@ -94,7 +94,7 @@ class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
             scopes = packages.flatMapTo(sortedSetOf()) {
                 it.references.flatMap { it.scopes.map { it.scope } }
             }.toList(),
-            licenses = packages.flatMapTo(sortedSetOf(SpdxExpressionStringComparator())) {
+            licenses = packages.flatMapTo(sortedSetOf(spdxExpressionStringComparator)) {
                 it.resolvedLicenseInfo.licenses.map { it.license }
             }.toList()
         )

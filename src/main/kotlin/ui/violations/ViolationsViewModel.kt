@@ -16,11 +16,11 @@ import org.ossreviewtoolkit.workbench.model.FilterData
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.ResolutionStatus
 import org.ossreviewtoolkit.workbench.model.ResolvedRuleViolation
-import org.ossreviewtoolkit.workbench.utils.SpdxExpressionStringComparator
 import org.ossreviewtoolkit.workbench.utils.matchResolutionStatus
 import org.ossreviewtoolkit.workbench.utils.matchString
 import org.ossreviewtoolkit.workbench.utils.matchStringContains
 import org.ossreviewtoolkit.workbench.utils.matchValue
+import org.ossreviewtoolkit.workbench.utils.spdxExpressionStringComparator
 
 class ViolationsViewModel(private val ortModel: OrtModel) : ViewModel() {
     private val defaultScope = CoroutineScope(Dispatchers.Default)
@@ -53,7 +53,7 @@ class ViolationsViewModel(private val ortModel: OrtModel) : ViewModel() {
     private fun initFilter(violations: List<ResolvedRuleViolation>) {
         filter.value = filter.value.updateOptions(
             identifiers = violations.mapNotNullTo(sortedSetOf()) { it.pkg }.toList(),
-            licenses = violations.mapNotNullTo(sortedSetOf(SpdxExpressionStringComparator())) {
+            licenses = violations.mapNotNullTo(sortedSetOf(spdxExpressionStringComparator)) {
                 it.license
             }.toList(),
             rules = violations.mapTo(sortedSetOf()) { it.rule }.toList()
