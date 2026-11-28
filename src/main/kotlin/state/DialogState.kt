@@ -12,10 +12,15 @@ class DialogState<T> {
     val isAwaiting get() = onResult != null
 
     suspend fun awaitResult(): T {
-        onResult = CompletableDeferred()
-        val result = onResult!!.await()
-        onResult = null
-        return result
+        val deferred = CompletableDeferred<T>()
+        onResult = deferred
+
+        return try {
+            deferred.await()
+        } finally {
+            // Only reset the state if it was not replaced by another call in the meantime.
+            if (onResult === deferred) onResult = null
+        }
     }
 
     fun onResult(result: T) = onResult?.complete(result)
