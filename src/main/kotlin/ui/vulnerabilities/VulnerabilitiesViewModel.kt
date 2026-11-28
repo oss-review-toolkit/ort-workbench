@@ -102,7 +102,6 @@ data class VulnerabilitiesFilter(
         && matchString(severity.selectedItem, vulnerability.references.mapNotNull { it.severity })
         && matchStringContains(text, vulnerability.pkg.toCoordinates(), vulnerability.id, vulnerability.advisor)
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun updateOptions(
         advisors: List<String>,
         identifiers: List<Identifier>,

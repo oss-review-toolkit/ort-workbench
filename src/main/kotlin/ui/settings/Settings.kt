@@ -55,7 +55,7 @@ fun Settings(viewModel: SettingsViewModel) {
         val scrollState = rememberScrollState()
 
         TabRow(selectedTabIndex = tab.ordinal, backgroundColor = MaterialTheme.colors.primary) {
-            SettingsTab.values().forEach {
+            SettingsTab.entries.forEach {
                 Tab(
                     text = { Text(it.title, style = MaterialTheme.typography.h5) },
                     selected = it == tab,
