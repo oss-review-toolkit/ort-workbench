@@ -55,13 +55,8 @@ val maxKotlinJvmTarget = runCatching { JvmTarget.fromTarget(javaLanguageVersion)
     .getOrDefault(enumValues<JvmTarget>().max())
 
 tasks.withType<KotlinCompile> {
-    val customCompilerArgs = listOf(
-        "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi"
-    )
-
     compilerOptions {
         allWarningsAsErrors = true
-        freeCompilerArgs.addAll(customCompilerArgs)
         jvmTarget = maxKotlinJvmTarget
     }
 }
