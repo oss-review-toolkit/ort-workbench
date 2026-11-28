@@ -8,14 +8,12 @@ import androidx.compose.ui.window.singleWindowApplication
 
 import java.net.URI
 
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ui.App
 import org.ossreviewtoolkit.workbench.ui.WorkbenchController
 
-@OptIn(ExperimentalResourceApi::class)
 fun main() {
     val workbenchController = WorkbenchController()
 
