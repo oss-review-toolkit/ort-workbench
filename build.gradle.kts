@@ -37,6 +37,8 @@ dependencies {
     implementation(ortLibs.utils.spdxExpression)
     implementation(platform(ortLibs.ortPlugins.packageConfigurationProviders))
 
+    testImplementation(libs.bundles.kotest)
+
     detektPlugins(libs.detektFormatting)
     detektPlugins(ortLibs.detektRules)
 }
