@@ -3,6 +3,7 @@ package org.ossreviewtoolkit.workbench.ui.issues
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactly
+import io.kotest.matchers.collections.shouldBeSingle
 import io.kotest.matchers.should
 
 import org.ossreviewtoolkit.workbench.awaitValueOfType
@@ -30,6 +31,20 @@ class IssuesViewModelTest : WordSpec({
 
             val state = viewModel.state.awaitValueOfType<IssuesState.Success> { it.filter.text == "no match" }
             state.issues should beEmpty()
+        }
+
+        "be updated when the ORT API changes" {
+            val ortModel = createTestOrtModel()
+            val viewModel = IssuesViewModel(ortModel)
+            viewModel.awaitFilterOptions().issues.shouldBeSingle().resolutions should beEmpty()
+
+            // Also use the resolutions from the configuration directory.
+            ortModel.switchUseOnlyResolvedConfiguration()
+
+            val state = viewModel.state.awaitValueOfType<IssuesState.Success> {
+                it.issues.singleOrNull()?.resolutions?.isNotEmpty() == true
+            }
+            state.issues.shouldBeSingle().resolutions.map { it.comment } should containExactly("The POM is not needed.")
         }
     }
 })
