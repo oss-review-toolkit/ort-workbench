@@ -82,6 +82,11 @@ tasks.withType<Detekt>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+
+    // Do not use the ORT data directory of the user, e.g. for the workbench settings, and start without settings.
+    val ortDataDir = layout.buildDirectory.dir("ort-data-test").get().asFile
+    environment("ORT_DATA_DIR", ortDataDir.absolutePath)
+    doFirst { ortDataDir.deleteRecursively() }
 }
 
 compose {
