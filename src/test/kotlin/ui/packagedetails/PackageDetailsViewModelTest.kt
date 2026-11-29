@@ -24,5 +24,18 @@ class PackageDetailsViewModelTest : WordSpec({
                 "GPL-2.0-only"
             )
         }
+
+        "be updated when the ORT API changes" {
+            val ortModel = createTestOrtModel()
+            val viewModel = PackageDetailsViewModel(ortModel, libAId)
+            viewModel.model.awaitValue { it.packageInfo != null }
+
+            // Also use the package configurations from the configuration directory, which curate the GPL finding.
+            ortModel.switchUseOnlyResolvedConfiguration()
+
+            viewModel.model.awaitValue { state ->
+                state.packageInfo?.license?.licenses?.map { it.license.toString() } == listOf("Apache-2.0")
+            }
+        }
     }
 })
