@@ -27,6 +27,7 @@ composeFoundation = { module = "org.jetbrains.compose.foundation:foundation", ve
 composeMaterial = { module = "org.jetbrains.compose.material:material", version.ref = "composePlugin" }
 composeMaterialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
 composeUi = { module = "org.jetbrains.compose.ui:ui", version.ref = "composePlugin" }
+composeUiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composePlugin" }
 dataTableMaterial = { module = "com.seanproctor:data-table-material", version.ref = "dataTableMaterial" }
 detektFormatting = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detektPlugin" }
 fileKitCore = { module = "io.github.vinceglb:filekit-core", version.ref = "fileKit" }

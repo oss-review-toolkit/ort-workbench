@@ -38,6 +38,7 @@ dependencies {
     implementation(platform(ortLibs.ortPlugins.packageConfigurationProviders))
 
     testImplementation(libs.bundles.kotest)
+    testImplementation(libs.composeUiTest)
 
     detektPlugins(libs.detektFormatting)
     detektPlugins(ortLibs.detektRules)
