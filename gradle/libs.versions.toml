@@ -6,6 +6,7 @@ kotlinPlugin = "2.5.0"
 dataTableMaterial = "0.8.1"
 fileKit = "0.17.1"
 jackson = "2.23.0"
+kotest = "6.2.7"
 kotlinxCoroutines = "1.11.0"
 log4jApi = "2.26.1"
 log4jApiKotlin = "1.5.0"
@@ -31,6 +32,8 @@ detektFormatting = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.
 fileKitCore = { module = "io.github.vinceglb:filekit-core", version.ref = "fileKit" }
 fileKitDialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "fileKit" }
 jacksonModuleKotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
+kotestAssertionsCore = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
+kotestRunnerJunit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotlinxCoroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutines" }
 log4jApiKotlin = { module = "org.apache.logging.log4j:log4j-api-kotlin", version.ref = "log4jApiKotlin" }
 log4jApiToSlf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version.ref = "log4jApi" }
@@ -42,4 +45,5 @@ richtextUiMaterial = { module = "com.halilibo.compose-richtext:richtext-ui-mater
 [bundles]
 compose = ["composeComponentsResources", "composeMaterialIconsExtended"]
 fileKit = ["fileKitCore", "fileKitDialogs"]
+kotest = ["kotestAssertionsCore", "kotestRunnerJunit5"]
 richtext = ["richtextCommonmark", "richtextUiMaterial"]
