@@ -1,0 +1,11 @@
+---
+id: "Maven:org.example:lib-a:1.0"
+source_artifact_url: "https://repo.example.org/org/example/lib-a/1.0/lib-a-1.0-sources.jar"
+license_finding_curations:
+- path: "src/main/java/Util.java"
+  start_lines: "1"
+  line_count: 3
+  detected_license: "GPL-2.0-only"
+  concluded_license: "Apache-2.0"
+  reason: "INCORRECT"
+  comment: "The file is licensed under Apache-2.0."
