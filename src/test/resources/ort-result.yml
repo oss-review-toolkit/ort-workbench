@@ -1,0 +1,246 @@
+---
+repository:
+  vcs:
+    type: "Git"
+    url: "https://example.org/app.git"
+    revision: "0123456789abcdef0123456789abcdef01234567"
+    path: ""
+  vcs_processed:
+    type: "Git"
+    url: "https://example.org/app.git"
+    revision: "0123456789abcdef0123456789abcdef01234567"
+    path: ""
+  config: {}
+analyzer:
+  start_time: "2026-01-01T00:00:00Z"
+  end_time: "2026-01-01T00:00:00Z"
+  environment:
+    ort_version: "99.3.0"
+    java_version: "25"
+    os: "Linux"
+    processors: 1
+    max_memory: 1073741824
+  config:
+    allow_dynamic_versions: false
+  result:
+    projects:
+    - id: "Maven:org.example:app:1.0"
+      definition_file_path: "pom.xml"
+      declared_licenses:
+      - "Apache-2.0"
+      declared_licenses_processed:
+        spdx_expression: "Apache-2.0"
+      vcs:
+        type: "Git"
+        url: "https://example.org/app.git"
+        revision: "0123456789abcdef0123456789abcdef01234567"
+        path: ""
+      vcs_processed:
+        type: "Git"
+        url: "https://example.org/app.git"
+        revision: "0123456789abcdef0123456789abcdef01234567"
+        path: ""
+      homepage_url: ""
+      scopes:
+      - name: "compile"
+        dependencies:
+        - id: "Maven:org.example:lib-a:1.0"
+          dependencies:
+          - id: "Maven:org.example:lib-b:1.0"
+      - name: "test"
+        dependencies:
+        - id: "Maven:org.example:lib-c:1.0"
+    packages:
+    - id: "Maven:org.example:lib-a:1.0"
+      purl: "pkg:maven/org.example/lib-a@1.0"
+      declared_licenses:
+      - "Apache-2.0"
+      declared_licenses_processed:
+        spdx_expression: "Apache-2.0"
+      description: ""
+      homepage_url: ""
+      binary_artifact:
+        url: ""
+        hash:
+          value: ""
+          algorithm: ""
+      source_artifact:
+        url: "https://repo.example.org/org/example/lib-a/1.0/lib-a-1.0-sources.jar"
+        hash:
+          value: "0123456789abcdef0123456789abcdef01234567"
+          algorithm: "SHA-1"
+      vcs:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+      vcs_processed:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+    - id: "Maven:org.example:lib-b:1.0"
+      purl: "pkg:maven/org.example/lib-b@1.0"
+      declared_licenses:
+      - "MIT"
+      declared_licenses_processed:
+        spdx_expression: "MIT"
+      description: ""
+      homepage_url: ""
+      binary_artifact:
+        url: ""
+        hash:
+          value: ""
+          algorithm: ""
+      source_artifact:
+        url: "https://repo.example.org/org/example/lib-b/1.0/lib-b-1.0-sources.jar"
+        hash:
+          value: "0123456789abcdef0123456789abcdef01234567"
+          algorithm: "SHA-1"
+      vcs:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+      vcs_processed:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+    - id: "Maven:org.example:lib-c:1.0"
+      purl: "pkg:maven/org.example/lib-c@1.0"
+      declared_licenses:
+      - "EPL-2.0"
+      declared_licenses_processed:
+        spdx_expression: "EPL-2.0"
+      description: ""
+      homepage_url: ""
+      binary_artifact:
+        url: ""
+        hash:
+          value: ""
+          algorithm: ""
+      source_artifact:
+        url: "https://repo.example.org/org/example/lib-c/1.0/lib-c-1.0-sources.jar"
+        hash:
+          value: "0123456789abcdef0123456789abcdef01234567"
+          algorithm: "SHA-1"
+      vcs:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+      vcs_processed:
+        type: ""
+        url: ""
+        revision: ""
+        path: ""
+    issues:
+      Maven:org.example:lib-b:1.0:
+      - timestamp: "2026-01-01T00:00:00Z"
+        source: "Maven"
+        message: "Could not resolve the POM of lib-b."
+        severity: "WARNING"
+scanner:
+  start_time: "2026-01-01T00:00:00Z"
+  end_time: "2026-01-01T00:00:00Z"
+  environment:
+    ort_version: "99.3.0"
+    java_version: "25"
+    os: "Linux"
+    processors: 1
+    max_memory: 1073741824
+  config:
+    skip_concluded: false
+  provenances:
+  - id: "Maven:org.example:lib-a:1.0"
+    package_provenance:
+      source_artifact:
+        url: "https://repo.example.org/org/example/lib-a/1.0/lib-a-1.0-sources.jar"
+        hash:
+          value: "0123456789abcdef0123456789abcdef01234567"
+          algorithm: "SHA-1"
+  scan_results:
+  - provenance:
+      source_artifact:
+        url: "https://repo.example.org/org/example/lib-a/1.0/lib-a-1.0-sources.jar"
+        hash:
+          value: "0123456789abcdef0123456789abcdef01234567"
+          algorithm: "SHA-1"
+    scanner:
+      name: "ScanCode"
+      version: "32.0.0"
+      configuration: ""
+    summary:
+      start_time: "2026-01-01T00:00:00Z"
+      end_time: "2026-01-01T00:00:00Z"
+      licenses:
+      - license: "Apache-2.0"
+        location:
+          path: "LICENSE"
+          start_line: 1
+          end_line: 201
+      - license: "GPL-2.0-only"
+        location:
+          path: "src/main/java/Util.java"
+          start_line: 1
+          end_line: 3
+  scanners:
+    Maven:org.example:lib-a:1.0:
+    - "ScanCode"
+  files: []
+advisor:
+  start_time: "2026-01-01T00:00:00Z"
+  end_time: "2026-01-01T00:00:00Z"
+  environment:
+    ort_version: "99.3.0"
+    java_version: "25"
+    os: "Linux"
+    processors: 1
+    max_memory: 1073741824
+  config:
+    skip_excluded: false
+  provider_issues: []
+  results:
+    Maven:org.example:lib-c:1.0:
+    - advisor:
+        name: "OSV"
+      summary:
+        start_time: "2026-01-01T00:00:00Z"
+        end_time: "2026-01-01T00:00:00Z"
+      vulnerabilities:
+      - id: "CVE-2026-0001"
+        summary: "A test vulnerability."
+        references:
+        - url: "https://example.org/CVE-2026-0001"
+          scoring_system: "CVSS:3.1"
+          severity: "HIGH"
+          score: 7.5
+          vector: null
+      health_summary: null
+evaluator:
+  start_time: "2026-01-01T00:00:00Z"
+  end_time: "2026-01-01T00:00:00Z"
+  environment:
+    ort_version: "99.3.0"
+    java_version: "25"
+    os: "Linux"
+    processors: 1
+    max_memory: 1073741824
+  violations:
+  - rule: "COPYLEFT_IN_SOURCE"
+    pkg: "Maven:org.example:lib-a:1.0"
+    license: "GPL-2.0-only"
+    license_sources:
+    - "DETECTED"
+    severity: "ERROR"
+    message: "The package contains GPL-2.0-only code."
+    how_to_fix: "Remove the code."
+  - rule: "VULNERABILITY"
+    pkg: "Maven:org.example:lib-c:1.0"
+    license: null
+    license_sources: []
+    severity: "WARNING"
+    message: "The package has a vulnerability."
+    how_to_fix: "Update the package."
+resolved_configuration: {}

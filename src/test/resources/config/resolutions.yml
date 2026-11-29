@@ -1,0 +1,5 @@
+---
+issues:
+- message: "Could not resolve the POM of lib-b."
+  reason: "CANT_FIX_ISSUE"
+  comment: "The POM is not needed."
