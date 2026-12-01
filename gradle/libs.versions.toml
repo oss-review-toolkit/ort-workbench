@@ -1,6 +1,6 @@
 [versions]
 detektPlugin = "2.0.0-alpha.7"
-composePlugin = "1.12.2"
+composePlugin = "1.13.0"
 kotlinPlugin = "2.4.21"
 
 dataTableMaterial = "0.8.1"
