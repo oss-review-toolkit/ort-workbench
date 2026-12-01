@@ -17,10 +17,12 @@ group = "org.ossreviewtoolkit.workbench"
 version = "1.0.0"
 
 dependencies {
-    implementation(compose.desktop.currentOs)
     implementation(libs.bundles.compose)
     implementation(libs.bundles.fileKit)
     implementation(libs.bundles.richtext)
+    implementation(libs.composeFoundation)
+    implementation(libs.composeMaterial)
+    implementation(libs.composeUi)
     implementation(libs.dataTableMaterial)
     implementation(libs.jacksonModuleKotlin)
     implementation(libs.kotlinxCoroutinesSwing)
