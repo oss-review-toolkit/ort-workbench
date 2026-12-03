@@ -8,6 +8,7 @@ import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 
 import java.io.File
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.OrtModelInfo
 import org.ossreviewtoolkit.workbench.model.WorkbenchSettings
 import org.ossreviewtoolkit.workbench.state.DialogState
+import org.ossreviewtoolkit.workbench.ui.navigation.ResultNavigation
 
 private const val ORT_WORKBENCH_CONFIG_DIRNAME = "workbench"
 private const val ORT_WORKBENCH_CONFIG_FILENAME = "settings.yml"
@@ -56,6 +58,8 @@ class WorkbenchController {
     private val _ortModel = MutableStateFlow<OrtModel?>(null)
     val ortModel: StateFlow<OrtModel?> = _ortModel
 
+    private val navigations = ConcurrentHashMap<OrtModel, ResultNavigation>()
+
     val openResultDialog = DialogState<Path?>()
 
     init {
@@ -75,6 +79,7 @@ class WorkbenchController {
 
         val previousOrtModel = ortModel.value
         val newOrtModel = OrtModel(settings)
+        navigations[newOrtModel] = ResultNavigation(this, newOrtModel)
 
         _ortModels.value = mutex.withLock { _ortModels.value + newOrtModel }
         _ortModel.value = newOrtModel
@@ -90,9 +95,12 @@ class WorkbenchController {
                 _ortModel.value = previousOrtModel?.takeIf { it in _ortModels.value } ?: _ortModels.value.lastOrNull()
             }
 
-            newOrtModel.navController.close()
+            navigations.remove(newOrtModel)?.close()
         }
     }
+
+    /** Return the navigation of the [ortModel], or null if it was closed. */
+    fun getNavigation(ortModel: OrtModel): ResultNavigation? = navigations[ortModel]
 
     fun clearError() {
         _error.value = null
@@ -143,6 +151,7 @@ class WorkbenchController {
         scope.launch {
             ortModels.value.find { it.info.value == ortModelInfo }?.let {
                 _ortModels.value = _ortModels.value - it
+                navigations.remove(it)
                 if (ortModel.value?.info?.value == ortModelInfo) {
                     _ortModel.value = _ortModels.value.firstOrNull()
                 }

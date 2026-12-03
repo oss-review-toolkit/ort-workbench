@@ -1,0 +1,59 @@
+package org.ossreviewtoolkit.workbench.ui.navigation
+
+import kotlinx.coroutines.flow.StateFlow
+
+import org.ossreviewtoolkit.model.Identifier
+import org.ossreviewtoolkit.workbench.model.OrtModel
+import org.ossreviewtoolkit.workbench.navigation.BackstackEntry
+import org.ossreviewtoolkit.workbench.navigation.NavController
+import org.ossreviewtoolkit.workbench.ui.MainScreen
+import org.ossreviewtoolkit.workbench.ui.MenuItem
+import org.ossreviewtoolkit.workbench.ui.WorkbenchController
+
+/**
+ * The navigation within the screens of a single ORT result, which is shown by the [ortModel]. It keeps its back stack
+ * for as long as the result is open, also while another result is shown.
+ */
+class ResultNavigation(private val controller: WorkbenchController, private val ortModel: OrtModel) {
+    private val navController = NavController(
+        MainScreen.Dependencies(ortModel),
+        MainScreen.Issues(ortModel),
+        MainScreen.Packages(ortModel),
+        MainScreen.RuleViolations(ortModel),
+        MainScreen.Vulnerabilities(ortModel),
+        MainScreen.Summary(ortModel)
+    )
+
+    /** The entry at the top of the back stack, which is the one that is shown. */
+    val backstackEntry: StateFlow<BackstackEntry?> = navController.backstackEntry
+
+    /** Navigate to the top-level screen of the menu [item]. */
+    fun navigate(item: MenuItem) {
+        val screen = when (item) {
+            MenuItem.DEPENDENCIES -> MainScreen.Dependencies(ortModel)
+            MenuItem.ISSUES -> MainScreen.Issues(ortModel)
+            MenuItem.PACKAGES -> MainScreen.Packages(ortModel)
+            MenuItem.RULE_VIOLATIONS -> MainScreen.RuleViolations(ortModel)
+            MenuItem.SETTINGS -> MainScreen.Settings(controller)
+            MenuItem.SUMMARY -> MainScreen.Summary(ortModel)
+            MenuItem.VULNERABILITIES -> MainScreen.Vulnerabilities(ortModel)
+        }
+
+        navController.navigate(screen, launchSingleTop = true)
+    }
+
+    /** Open the details of the package with the given [id]. */
+    fun openPackageDetails(id: Identifier) {
+        navController.navigate(MainScreen.PackageDetails(ortModel, id), launchSingleTop = false)
+    }
+
+    /** Go back to the previous screen. */
+    fun back() {
+        navController.back()
+    }
+
+    /** Close the view models of all screens. This navigation must not be used afterwards. */
+    fun close() {
+        navController.close()
+    }
+}
