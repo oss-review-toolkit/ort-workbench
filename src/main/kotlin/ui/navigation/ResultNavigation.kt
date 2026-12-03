@@ -28,7 +28,10 @@ class ResultNavigation(private val controller: WorkbenchController, private val 
     /** The screens in the back stack, from the bottom to the top. */
     val backStack: List<Screen<*>> get() = navController.screens
 
-    /** Navigate to the top-level screen of the menu [item]. */
+    /**
+     * Navigate to the top-level screen of the menu [item]. All package details are removed from the back stack, so that
+     * going back from package details always returns to the screen they were opened from.
+     */
     fun navigate(item: MenuItem) {
         if (isClosed) return
 
@@ -42,6 +45,7 @@ class ResultNavigation(private val controller: WorkbenchController, private val 
             MenuItem.VULNERABILITIES -> MainScreen.Vulnerabilities(ortModel)
         }
 
+        navController.removeAll { it is MainScreen.PackageDetails }
         navController.navigate(screen, launchSingleTop = true)
     }
 

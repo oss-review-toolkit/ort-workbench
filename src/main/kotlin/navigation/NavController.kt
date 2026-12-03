@@ -54,6 +54,19 @@ class NavController(
     }
 
     /**
+     * Remove all entries whose screen matches the [predicate] from the backstack and [close][ViewModel.close] their
+     * [ViewModel]s.
+     */
+    fun removeAll(predicate: (Screen<*>) -> Boolean) {
+        val entries = backstack.filter { predicate(it.screen) }
+        if (entries.isEmpty()) return
+
+        backstack.removeAll(entries)
+        entries.forEach { it.viewModel.close() }
+        _backstackEntry.value = backstack.lastOrNull()
+    }
+
+    /**
      * Remove the topmost item from the backstack.
      */
     fun back() {
