@@ -96,6 +96,7 @@ class WorkbenchController {
             }
 
             navigations.remove(newOrtModel)?.close()
+            newOrtModel.close()
         }
     }
 
@@ -154,6 +155,7 @@ class WorkbenchController {
 
                 // The navigation is used by the UI, so close it on the UI thread.
                 withContext(Dispatchers.Main) { navigations.remove(it)?.close() }
+                it.close()
 
                 if (ortModel.value?.info?.value == ortModelInfo) {
                     _ortModel.value = _ortModels.value.firstOrNull()

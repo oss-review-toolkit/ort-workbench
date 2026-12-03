@@ -5,6 +5,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -144,6 +145,11 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
                 _state.value = OrtApiState.UNINITIALIZED
             }.isSuccess
         }
+    }
+
+    /** Stop processing the result. This model must not be used afterwards. */
+    fun close() {
+        scope.cancel()
     }
 
     fun switchUseOnlyResolvedConfiguration() {
