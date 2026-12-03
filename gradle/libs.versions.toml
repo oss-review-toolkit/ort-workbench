@@ -11,7 +11,7 @@ log4jApi = "2.26.1"
 log4jApiKotlin = "1.5.0"
 logbackImpl = "1.6.8"
 materialIcons = "1.7.3"
-moleculeRuntime = "2.2.0"
+moleculeRuntime = "2.3.0"
 richtext = "0.20.0"
 
 [plugins]
