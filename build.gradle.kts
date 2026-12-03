@@ -29,7 +29,6 @@ dependencies {
     implementation(libs.log4jApiKotlin)
     implementation(libs.log4jApiToSlf4j)
     implementation(libs.logbackClassic)
-    implementation(libs.moleculeRuntime)
     implementation(ortLibs.analyzer)
     implementation(ortLibs.model)
     implementation(ortLibs.reporter)
