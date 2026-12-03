@@ -14,7 +14,7 @@ class PackageDetailsViewModel(ortModel: OrtModel, private val pkgId: Identifier)
     // Compute the initial state synchronously, so that the screen does not show an empty frame first.
     val state: StateFlow<PackageDetailsState> = ortModel.api
         .map { createState(it) }
-        .stateIn(scope, SharingStarted.Eagerly, createState(ortModel.api.value))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, createState(ortModel.api.value))
 
     private fun createState(api: OrtApi) = PackageDetailsState(
         PackageInfo(

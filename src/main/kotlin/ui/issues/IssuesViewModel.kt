@@ -32,9 +32,9 @@ class IssuesViewModel(private val ortModel: OrtModel) : ViewModel() {
     init {
         defaultScope.launch { ortModel.api.collect { issues.value = it.getResolvedIssues() } }
 
-        scope.launch { issues.collect { if (it != null) initFilter(it) } }
+        viewModelScope.launch { issues.collect { if (it != null) initFilter(it) } }
 
-        scope.launch {
+        viewModelScope.launch {
             combine(filter, issues) { filter, issues ->
                 if (issues != null) {
                     IssuesState.Success(

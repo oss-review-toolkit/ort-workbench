@@ -31,9 +31,9 @@ class VulnerabilitiesViewModel(private val ortModel: OrtModel) : ViewModel() {
     init {
         defaultScope.launch { ortModel.api.collect { api -> vulnerabilities.value = api.getVulnerabilities() } }
 
-        scope.launch { vulnerabilities.collect { if (it != null) initFilter(it) } }
+        viewModelScope.launch { vulnerabilities.collect { if (it != null) initFilter(it) } }
 
-        scope.launch {
+        viewModelScope.launch {
             combine(filter, vulnerabilities) { filter, vulnerabilities ->
                 if (vulnerabilities != null) {
                     VulnerabilitiesState.Success(

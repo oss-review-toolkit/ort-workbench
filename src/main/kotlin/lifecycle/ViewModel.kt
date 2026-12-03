@@ -16,13 +16,13 @@ open class ViewModel {
      * in this scope can fail independently of each other, combined with an
      * [immediate][MainCoroutineDispatcher.immediate] dispatcher.
      */
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val viewModelScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
-     * Close this [ViewModel] by cancelling its coroutine [scope]. After calling this function this [ViewModel] should
-     * not be used anymore.
+     * Close this [ViewModel] by cancelling its coroutine [viewModelScope]. After calling this function this [ViewModel]
+     * should not be used anymore.
      */
     fun close() {
-        scope.cancel()
+        viewModelScope.cancel()
     }
 }
