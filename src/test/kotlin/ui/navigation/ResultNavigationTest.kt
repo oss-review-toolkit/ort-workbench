@@ -52,6 +52,17 @@ class ResultNavigationTest : WordSpec({
 
             viewModel.viewModelScope.isActive shouldBe false
         }
+
+        "ignore navigation after it is closed" {
+            val ortModel = createTestOrtModel()
+            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            navigation.close()
+
+            navigation.navigate(MenuItem.ISSUES)
+            navigation.openPackageDetails(libAId)
+
+            navigation.currentScreen shouldBe MainScreen.Summary(ortModel)
+        }
     }
 })
 
