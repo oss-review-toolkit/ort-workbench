@@ -59,7 +59,6 @@ import org.ossreviewtoolkit.workbench.theme.OrtWorkbenchTheme
 import org.ossreviewtoolkit.workbench.ui.dependencies.Dependencies
 import org.ossreviewtoolkit.workbench.ui.issues.Issues
 import org.ossreviewtoolkit.workbench.ui.packagedetails.PackageDetails
-import org.ossreviewtoolkit.workbench.ui.packagedetails.PackageDetailsViewModel
 import org.ossreviewtoolkit.workbench.ui.packages.Packages
 import org.ossreviewtoolkit.workbench.ui.settings.Settings
 import org.ossreviewtoolkit.workbench.ui.summary.Summary
@@ -231,11 +230,7 @@ private fun Content(backstackEntry: BackstackEntry, onSelectPackage: (Identifier
         is MainScreen.Vulnerabilities -> Vulnerabilities(backstackEntry.viewModel())
         is MainScreen.Settings -> Settings(backstackEntry.viewModel())
 
-        is MainScreen.PackageDetails -> {
-            val viewModel = backstackEntry.viewModel<PackageDetailsViewModel>()
-            val state by viewModel.state.collectAsState()
-            PackageDetails(state, onBack)
-        }
+        is MainScreen.PackageDetails -> PackageDetails(backstackEntry.viewModel(), onBack)
     }
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +51,9 @@ private const val TAB_METADATA = 0
 private const val TAB_SCAN_RESULTS = 1
 
 @Composable
-fun PackageDetails(state: PackageDetailsState, onBack: () -> Unit) {
+fun PackageDetails(viewModel: PackageDetailsViewModel, onBack: () -> Unit) {
+    val state = viewModel.state.collectAsState().value
+
     if (state.packageInfo == null) {
         // TODO: Show package not found message.
         return
