@@ -233,7 +233,7 @@ private fun Content(backstackEntry: BackstackEntry, onSelectPackage: (Identifier
 
         is MainScreen.PackageDetails -> {
             val viewModel = backstackEntry.viewModel<PackageDetailsViewModel>()
-            val state by viewModel.model.collectAsState()
+            val state by viewModel.state.collectAsState()
             PackageDetails(state, onBack)
         }
     }

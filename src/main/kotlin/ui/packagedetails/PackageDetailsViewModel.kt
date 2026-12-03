@@ -1,36 +1,27 @@
 package org.ossreviewtoolkit.workbench.ui.packagedetails
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 import org.ossreviewtoolkit.model.Identifier
-import org.ossreviewtoolkit.workbench.lifecycle.MoleculeViewModel
+import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
+import org.ossreviewtoolkit.workbench.model.OrtApi
 import org.ossreviewtoolkit.workbench.model.OrtModel
 
-class PackageDetailsViewModel(private val ortModel: OrtModel, private val pkgId: Identifier) :
-    MoleculeViewModel<Unit, PackageDetailsState>() {
-    @Composable
-    override fun composeModel(events: Flow<Unit>): PackageDetailsState = PackageDetailsPresenter(ortModel, pkgId)
-}
+class PackageDetailsViewModel(ortModel: OrtModel, private val pkgId: Identifier) : ViewModel() {
+    // Compute the initial state synchronously, so that the screen does not show an empty frame first.
+    val state: StateFlow<PackageDetailsState> = ortModel.api
+        .map { createState(it) }
+        .stateIn(scope, SharingStarted.Eagerly, createState(ortModel.api.value))
 
-@Composable
-fun PackageDetailsPresenter(ortModel: OrtModel, pkgId: Identifier): PackageDetailsState {
-    val api by ortModel.api.collectAsState()
-    val packageInfo = remember(api, pkgId) {
-        val pkg = api.getCuratedPackageOrProject(pkgId)
-        val project = api.getProject(pkgId)
-
+    private fun createState(api: OrtApi) = PackageDetailsState(
         PackageInfo(
             id = pkgId,
-            pkg = pkg,
-            project = project,
+            pkg = api.getCuratedPackageOrProject(pkgId),
+            project = api.getProject(pkgId),
             license = api.getResolvedLicense(pkgId)
         )
-    }
-
-    return PackageDetailsState(packageInfo)
+    )
 }
