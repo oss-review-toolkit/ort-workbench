@@ -29,7 +29,7 @@ dependencyResolutionManagement {
 
     versionCatalogs {
        create("ortLibs") {
-           from("org.ossreviewtoolkit:version-catalog:99.3.0")
+           from("org.ossreviewtoolkit:version-catalog:100.0.0")
        }
     }
 }
