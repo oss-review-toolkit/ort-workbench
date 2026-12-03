@@ -47,10 +47,7 @@ import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.common.titlecase
 import org.ossreviewtoolkit.workbench.composables.FileDialog
 import org.ossreviewtoolkit.workbench.model.OrtApiState
-import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.navigation.BackstackEntry
-import org.ossreviewtoolkit.workbench.navigation.NavController
-import org.ossreviewtoolkit.workbench.navigation.NavHost
 import org.ossreviewtoolkit.workbench.navigation.viewModel
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_black
@@ -143,25 +140,6 @@ fun App(controller: WorkbenchController) {
     }
 }
 
-private fun selectMenuItem(
-    controller: WorkbenchController,
-    ortModel: OrtModel,
-    navController: NavController,
-    item: MenuItem
-) {
-    val screen = when (item) {
-        MenuItem.DEPENDENCIES -> MainScreen.Dependencies(ortModel)
-        MenuItem.ISSUES -> MainScreen.Issues(ortModel)
-        MenuItem.PACKAGES -> MainScreen.Packages(ortModel)
-        MenuItem.RULE_VIOLATIONS -> MainScreen.RuleViolations(ortModel)
-        MenuItem.SETTINGS -> MainScreen.Settings(controller)
-        MenuItem.SUMMARY -> MainScreen.Summary(ortModel)
-        MenuItem.VULNERABILITIES -> MainScreen.Vulnerabilities(ortModel)
-    }
-
-    navController.navigate(screen, launchSingleTop = true)
-}
-
 @Composable
 fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val ortModelState = controller.ortModel.collectAsState()
@@ -169,47 +147,43 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val apiState by ortModel.state.collectAsState()
     val error by controller.error.collectAsState()
 
-    val navController = ortModel.navController
+    // The UI can still show a result for a moment after it was closed, then there is no navigation anymore.
+    val navigation = controller.getNavigation(ortModel)
+    val backstackEntry = navigation?.backstackEntry?.collectAsState()?.value
+    if (navigation == null || backstackEntry == null) return
 
-    NavHost(navController) { backstackEntry ->
-        Column {
-            val ortModels by controller.ortModels.collectAsState()
-            val ortModelInfos by combine(ortModels.map { it.info }) { it.filterNotNull() }.collectAsState(emptyList())
-            val selectedOrtModelInfo by ortModel.info.collectAsState()
-            val useOnlyResolvedConfiguration by ortModel.useOnlyResolvedConfiguration.collectAsState()
+    Column {
+        val ortModels by controller.ortModels.collectAsState()
+        val ortModelInfos by combine(ortModels.map { it.info }) { it.filterNotNull() }.collectAsState(emptyList())
+        val selectedOrtModelInfo by ortModel.info.collectAsState()
+        val useOnlyResolvedConfiguration by ortModel.useOnlyResolvedConfiguration.collectAsState()
 
-            TopBar(
-                selectedOrtModelInfo,
-                ortModelInfos,
-                onLoadFile = onLoadResult,
-                onSelectModel = { controller.selectOrtModel(it) },
-                onCloseModel = { controller.closeOrtModel(it) }
+        TopBar(
+            selectedOrtModelInfo,
+            ortModelInfos,
+            onLoadFile = onLoadResult,
+            onSelectModel = { controller.selectOrtModel(it) },
+            onCloseModel = { controller.closeOrtModel(it) }
+        )
+
+        error?.let { ErrorBanner(it, onDismiss = controller::clearError) }
+
+        Row {
+            val currentMenuItem = (backstackEntry.screen as? MainScreen)?.menuItem
+
+            Menu(
+                currentMenuItem,
+                apiState,
+                useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
+                onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
+                onSelectMenuItem = navigation::navigate
             )
 
-            error?.let { ErrorBanner(it, onDismiss = controller::clearError) }
-
-            Row {
-                val currentMenuItem = (backstackEntry.screen as? MainScreen)?.menuItem
-
-                Menu(
-                    currentMenuItem,
-                    apiState,
-                    useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
-                    onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
-                    onSelectMenuItem = { selectMenuItem(controller, ortModel, navController, it) }
-                )
-
-                Content(
-                    backstackEntry,
-                    onSelectPackage = { pkgId ->
-                        navController.navigate(
-                            MainScreen.PackageDetails(ortModel, pkgId),
-                            launchSingleTop = false
-                        )
-                    },
-                    onBack = { navController.back() }
-                )
-            }
+            Content(
+                backstackEntry,
+                onSelectPackage = navigation::openPackageDetails,
+                onBack = navigation::back
+            )
         }
     }
 }

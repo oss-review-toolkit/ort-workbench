@@ -39,8 +39,6 @@ import org.ossreviewtoolkit.utils.ort.ORT_COPYRIGHT_GARBAGE_FILENAME
 import org.ossreviewtoolkit.utils.ort.ORT_PACKAGE_CONFIGURATIONS_DIRNAME
 import org.ossreviewtoolkit.utils.ort.ORT_RESOLUTIONS_FILENAME
 import org.ossreviewtoolkit.utils.ort.ortConfigDirectory
-import org.ossreviewtoolkit.workbench.navigation.NavController
-import org.ossreviewtoolkit.workbench.ui.MainScreen
 
 class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
     private val mutex = Mutex()
@@ -67,15 +65,6 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
 
     private val _useOnlyResolvedConfiguration = MutableStateFlow(true)
     val useOnlyResolvedConfiguration: StateFlow<Boolean> = _useOnlyResolvedConfiguration
-
-    val navController = NavController(
-        MainScreen.Dependencies(this),
-        MainScreen.Issues(this),
-        MainScreen.Packages(this),
-        MainScreen.RuleViolations(this),
-        MainScreen.Vulnerabilities(this),
-        MainScreen.Summary(this)
-    )
 
     init {
         scope.launch {
