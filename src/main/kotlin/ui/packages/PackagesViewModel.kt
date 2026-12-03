@@ -1,6 +1,5 @@
 package org.ossreviewtoolkit.workbench.ui.packages
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,8 +30,6 @@ import org.ossreviewtoolkit.workbench.utils.matchVulnerabilityStatus
 import org.ossreviewtoolkit.workbench.utils.spdxExpressionStringComparator
 
 class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val packages = MutableStateFlow<List<PackageInfo>?>(null)
     private val filter = MutableStateFlow(PackagesFilter())
 
@@ -40,7 +37,7 @@ class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
     val state: StateFlow<PackagesState> = _state
 
     init {
-        defaultScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             ortModel.api.collect { api ->
                 val projectPackages = api.getProjects().mapTo(mutableSetOf()) {
                     it.toPackage().toCuratedPackage()

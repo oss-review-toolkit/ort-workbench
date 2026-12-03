@@ -1,6 +1,5 @@
 package org.ossreviewtoolkit.workbench.ui.dependencies
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,19 +16,17 @@ import org.ossreviewtoolkit.workbench.model.OrtApi
 import org.ossreviewtoolkit.workbench.model.OrtModel
 
 class DependenciesViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val _state = MutableStateFlow<DependenciesState>(DependenciesState.Loading)
     val state: StateFlow<DependenciesState> = _state
 
     init {
-        defaultScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             ortModel.api.collect { api ->
                 val dependencyNodes = createDependencyNodes(api)
 
-                // Switch back to the UI scope because DependenciesState contains mutable states which must be created
-                // in the UI scope.
-                withContext(viewModelScope.coroutineContext) {
+                // Switch back to the UI thread because DependenciesState contains mutable states which must be created
+                // there.
+                withContext(Dispatchers.Main) {
                     val oldState = state.value
                     if (oldState is DependenciesState.Success) {
                         oldState.treeState.updateNodes(dependencyNodes)

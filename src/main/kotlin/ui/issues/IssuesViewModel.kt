@@ -1,6 +1,5 @@
 package org.ossreviewtoolkit.workbench.ui.issues
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +20,6 @@ import org.ossreviewtoolkit.workbench.utils.matchStringContains
 import org.ossreviewtoolkit.workbench.utils.matchValue
 
 class IssuesViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val issues = MutableStateFlow<List<ResolvedIssue>?>(null)
     private val filter = MutableStateFlow(IssuesFilter())
 
@@ -30,7 +27,7 @@ class IssuesViewModel(private val ortModel: OrtModel) : ViewModel() {
     val state: StateFlow<IssuesState> = _state
 
     init {
-        defaultScope.launch { ortModel.api.collect { issues.value = it.getResolvedIssues() } }
+        viewModelScope.launch(Dispatchers.Default) { ortModel.api.collect { issues.value = it.getResolvedIssues() } }
 
         viewModelScope.launch { issues.collect { if (it != null) initFilter(it) } }
 

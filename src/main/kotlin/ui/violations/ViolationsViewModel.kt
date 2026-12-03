@@ -1,6 +1,5 @@
 package org.ossreviewtoolkit.workbench.ui.violations
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,8 +22,6 @@ import org.ossreviewtoolkit.workbench.utils.matchValue
 import org.ossreviewtoolkit.workbench.utils.spdxExpressionStringComparator
 
 class ViolationsViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val violations = MutableStateFlow<List<ResolvedRuleViolation>?>(null)
     private val filter = MutableStateFlow(ViolationsFilter())
 
@@ -32,7 +29,7 @@ class ViolationsViewModel(private val ortModel: OrtModel) : ViewModel() {
     val state: StateFlow<ViolationsState> = _state
 
     init {
-        defaultScope.launch { ortModel.api.collect { violations.value = it.getViolations() } }
+        viewModelScope.launch(Dispatchers.Default) { ortModel.api.collect { violations.value = it.getViolations() } }
 
         viewModelScope.launch { violations.collect { if (it != null) initFilter(it) } }
 

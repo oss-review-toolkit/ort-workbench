@@ -1,6 +1,5 @@
 package org.ossreviewtoolkit.workbench.ui.vulnerabilities
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,8 +19,6 @@ import org.ossreviewtoolkit.workbench.utils.matchStringContains
 import org.ossreviewtoolkit.workbench.utils.matchValue
 
 class VulnerabilitiesViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val vulnerabilities = MutableStateFlow<List<ResolvedVulnerability>?>(null)
     private val filter = MutableStateFlow(VulnerabilitiesFilter())
 
@@ -29,7 +26,9 @@ class VulnerabilitiesViewModel(private val ortModel: OrtModel) : ViewModel() {
     val state: StateFlow<VulnerabilitiesState> = _state
 
     init {
-        defaultScope.launch { ortModel.api.collect { api -> vulnerabilities.value = api.getVulnerabilities() } }
+        viewModelScope.launch(Dispatchers.Default) {
+            ortModel.api.collect { api -> vulnerabilities.value = api.getVulnerabilities() }
+        }
 
         viewModelScope.launch { vulnerabilities.collect { if (it != null) initFilter(it) } }
 
