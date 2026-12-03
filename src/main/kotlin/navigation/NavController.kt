@@ -23,6 +23,11 @@ class NavController(
      */
     val backstackEntry: StateFlow<BackstackEntry?> = _backstackEntry
 
+    /**
+     * The screens in the backstack, from the bottom to the top.
+     */
+    val screens: List<Screen<*>> get() = backstack.map { it.screen }
+
     init {
         initialScreens.forEach {
             navigate(it, launchSingleTop = false)

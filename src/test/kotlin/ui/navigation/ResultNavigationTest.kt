@@ -1,7 +1,9 @@
 package org.ossreviewtoolkit.workbench.ui.navigation
 
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.matchers.collections.containExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 
 import kotlinx.coroutines.isActive
@@ -19,6 +21,17 @@ class ResultNavigationTest : WordSpec({
             val navigation = ResultNavigation(WorkbenchController(), ortModel)
 
             navigation.currentScreen shouldBe MainScreen.Summary(ortModel)
+        }
+
+        "only create the screens that were opened" {
+            val ortModel = createTestOrtModel()
+            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            navigation.backStack should containExactly(MainScreen.Summary(ortModel))
+
+            navigation.navigate(MenuItem.ISSUES)
+            navigation.navigate(MenuItem.SUMMARY)
+
+            navigation.backStack should containExactly(MainScreen.Issues(ortModel), MainScreen.Summary(ortModel))
         }
 
         "navigate to the screen of a menu item" {

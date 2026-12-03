@@ -6,6 +6,7 @@ import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.navigation.BackstackEntry
 import org.ossreviewtoolkit.workbench.navigation.NavController
+import org.ossreviewtoolkit.workbench.navigation.Screen
 import org.ossreviewtoolkit.workbench.ui.MainScreen
 import org.ossreviewtoolkit.workbench.ui.MenuItem
 import org.ossreviewtoolkit.workbench.ui.WorkbenchController
@@ -15,19 +16,17 @@ import org.ossreviewtoolkit.workbench.ui.WorkbenchController
  * for as long as the result is open, also while another result is shown. All functions must be called on the UI thread.
  */
 class ResultNavigation(private val controller: WorkbenchController, private val ortModel: OrtModel) {
-    private val navController = NavController(
-        MainScreen.Dependencies(ortModel),
-        MainScreen.Issues(ortModel),
-        MainScreen.Packages(ortModel),
-        MainScreen.RuleViolations(ortModel),
-        MainScreen.Vulnerabilities(ortModel),
-        MainScreen.Summary(ortModel)
-    )
+    // Only create the view model of the summary, the view models of the other screens are created when they are
+    // opened for the first time.
+    private val navController = NavController(MainScreen.Summary(ortModel))
 
     private var isClosed = false
 
     /** The entry at the top of the back stack, which is the one that is shown. */
     val backstackEntry: StateFlow<BackstackEntry?> = navController.backstackEntry
+
+    /** The screens in the back stack, from the bottom to the top. */
+    val backStack: List<Screen<*>> get() = navController.screens
 
     /** Navigate to the top-level screen of the menu [item]. */
     fun navigate(item: MenuItem) {
