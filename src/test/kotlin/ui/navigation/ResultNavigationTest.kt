@@ -57,6 +57,23 @@ class ResultNavigationTest : WordSpec({
             navigation.currentScreen shouldBe MainScreen.Packages(ortModel)
         }
 
+        "remove the package details when navigating via the menu" {
+            val ortModel = createTestOrtModel()
+            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            navigation.navigate(MenuItem.PACKAGES)
+            navigation.openPackageDetails(libAId)
+            val viewModel = navigation.backstackEntry.value.shouldNotBeNull().viewModel
+
+            navigation.navigate(MenuItem.ISSUES)
+
+            navigation.backStack should containExactly(
+                MainScreen.Summary(ortModel),
+                MainScreen.Packages(ortModel),
+                MainScreen.Issues(ortModel)
+            )
+            viewModel.viewModelScope.isActive shouldBe false
+        }
+
         "close the view model of the shown screen when it is closed" {
             val navigation = ResultNavigation(WorkbenchController(), createTestOrtModel())
             val viewModel = navigation.backstackEntry.value.shouldNotBeNull().viewModel
