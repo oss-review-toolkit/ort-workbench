@@ -6,7 +6,6 @@ import java.time.Instant
 
 import kotlin.time.toKotlinDuration
 
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,13 +22,11 @@ import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.utils.removeYamlPrefix
 
 class SummaryViewModel(private val ortModel: OrtModel) : ViewModel() {
-    private val defaultScope = CoroutineScope(Dispatchers.Default)
-
     private val _state = MutableStateFlow<SummaryState>(SummaryState.Loading)
     val state: StateFlow<SummaryState> = _state
 
     init {
-        defaultScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             combine(ortModel.ortResultFile, ortModel.api) { resultFile, api ->
                 SummaryState.Success(
                     resultFileInfo = createResultFileInfo(resultFile, api),
