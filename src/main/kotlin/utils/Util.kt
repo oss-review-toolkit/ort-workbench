@@ -42,5 +42,7 @@ fun openUrlInBrowser(url: String) {
                 browse(uri)
             }
         }
+    }.onFailure {
+        // TODO: Propagate error.
     }
 }

@@ -626,7 +626,9 @@ fun CurationSection(uncuratedPackage: Package, curations: List<PackageCurationDa
             modifier = Modifier.padding(top = 5.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            curations.fold(uncuratedPackage.toCuratedPackage()) { base, curation ->
+            var base = uncuratedPackage.toCuratedPackage()
+
+            curations.forEach { curation ->
                 Divider(thickness = 0.5.dp)
 
                 ProvideTextStyle(MaterialTheme.typography.overline) {
@@ -677,7 +679,7 @@ fun CurationSection(uncuratedPackage: Package, curations: List<PackageCurationDa
                     }
                 }
 
-                curation.apply(base)
+                base = curation.apply(base)
             }
         }
     }
