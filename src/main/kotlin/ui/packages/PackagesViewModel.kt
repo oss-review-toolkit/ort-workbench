@@ -70,9 +70,9 @@ class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
             }
         }
 
-        scope.launch { packages.collect { if (it != null) initFilter(it) } }
+        viewModelScope.launch { packages.collect { if (it != null) initFilter(it) } }
 
-        scope.launch {
+        viewModelScope.launch {
             combine(filter, packages) { filter, packages ->
                 if (packages != null) {
                     PackagesState.Success(

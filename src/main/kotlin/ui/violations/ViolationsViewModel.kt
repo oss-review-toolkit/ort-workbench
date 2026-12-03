@@ -34,9 +34,9 @@ class ViolationsViewModel(private val ortModel: OrtModel) : ViewModel() {
     init {
         defaultScope.launch { ortModel.api.collect { violations.value = it.getViolations() } }
 
-        scope.launch { violations.collect { if (it != null) initFilter(it) } }
+        viewModelScope.launch { violations.collect { if (it != null) initFilter(it) } }
 
-        scope.launch {
+        viewModelScope.launch {
             combine(filter, violations) { filter, violations ->
                 if (violations != null) {
                     ViolationsState.Success(

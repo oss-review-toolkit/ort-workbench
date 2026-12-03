@@ -42,7 +42,7 @@ class SettingsViewModel(private val controller: WorkbenchController) : ViewModel
     val ortConfigFiles: StateFlow<List<OrtConfigFileInfo>> = _ortConfigFiles
 
     init {
-        scope.launch {
+        viewModelScope.launch {
             controller.settings.collect { settings ->
                 val configDir = File(settings.ortConfigDir)
 
