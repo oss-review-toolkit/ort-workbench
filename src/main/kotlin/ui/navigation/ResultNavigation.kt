@@ -12,7 +12,7 @@ import org.ossreviewtoolkit.workbench.ui.WorkbenchController
 
 /**
  * The navigation within the screens of a single ORT result, which is shown by the [ortModel]. It keeps its back stack
- * for as long as the result is open, also while another result is shown.
+ * for as long as the result is open, also while another result is shown. All functions must be called on the UI thread.
  */
 class ResultNavigation(private val controller: WorkbenchController, private val ortModel: OrtModel) {
     private val navController = NavController(
@@ -24,11 +24,15 @@ class ResultNavigation(private val controller: WorkbenchController, private val 
         MainScreen.Summary(ortModel)
     )
 
+    private var isClosed = false
+
     /** The entry at the top of the back stack, which is the one that is shown. */
     val backstackEntry: StateFlow<BackstackEntry?> = navController.backstackEntry
 
     /** Navigate to the top-level screen of the menu [item]. */
     fun navigate(item: MenuItem) {
+        if (isClosed) return
+
         val screen = when (item) {
             MenuItem.DEPENDENCIES -> MainScreen.Dependencies(ortModel)
             MenuItem.ISSUES -> MainScreen.Issues(ortModel)
@@ -44,16 +48,24 @@ class ResultNavigation(private val controller: WorkbenchController, private val 
 
     /** Open the details of the package with the given [id]. */
     fun openPackageDetails(id: Identifier) {
+        if (isClosed) return
+
         navController.navigate(MainScreen.PackageDetails(ortModel, id), launchSingleTop = false)
     }
 
     /** Go back to the previous screen. */
     fun back() {
+        if (isClosed) return
+
         navController.back()
     }
 
-    /** Close the view models of all screens. This navigation must not be used afterwards. */
+    /**
+     * Close the view models of all screens. Afterwards, all calls to this navigation are ignored, for example from UI
+     * events that still arrive for a closed result.
+     */
     fun close() {
+        isClosed = true
         navController.close()
     }
 }

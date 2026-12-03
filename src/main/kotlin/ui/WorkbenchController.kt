@@ -151,7 +151,10 @@ class WorkbenchController {
         scope.launch {
             ortModels.value.find { it.info.value == ortModelInfo }?.let {
                 _ortModels.value = _ortModels.value - it
-                navigations.remove(it)
+
+                // The navigation is used by the UI, so close it on the UI thread.
+                withContext(Dispatchers.Main) { navigations.remove(it)?.close() }
+
                 if (ortModel.value?.info?.value == ortModelInfo) {
                     _ortModel.value = _ortModels.value.firstOrNull()
                 }
