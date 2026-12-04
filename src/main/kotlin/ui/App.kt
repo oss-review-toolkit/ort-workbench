@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,6 +34,11 @@ import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.DragAndDropTransferAction
 import androidx.compose.ui.draganddrop.awtTransferable
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 
 import java.awt.datatransfer.DataFlavor
 import java.io.File
@@ -42,25 +48,33 @@ import kotlinx.coroutines.launch
 
 import org.jetbrains.compose.resources.imageResource
 
-import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.common.titlecase
 import org.ossreviewtoolkit.workbench.composables.FileDialog
 import org.ossreviewtoolkit.workbench.model.OrtApiState
-import org.ossreviewtoolkit.workbench.navigation.BackstackEntry
-import org.ossreviewtoolkit.workbench.navigation.viewModel
+import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_black
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_white
 import org.ossreviewtoolkit.workbench.theme.OrtWorkbenchTheme
 import org.ossreviewtoolkit.workbench.ui.dependencies.Dependencies
+import org.ossreviewtoolkit.workbench.ui.dependencies.DependenciesViewModel
 import org.ossreviewtoolkit.workbench.ui.issues.Issues
+import org.ossreviewtoolkit.workbench.ui.issues.IssuesViewModel
+import org.ossreviewtoolkit.workbench.ui.navigation.ResultNavigation
+import org.ossreviewtoolkit.workbench.ui.navigation.Route
 import org.ossreviewtoolkit.workbench.ui.packagedetails.PackageDetails
+import org.ossreviewtoolkit.workbench.ui.packagedetails.PackageDetailsViewModel
 import org.ossreviewtoolkit.workbench.ui.packages.Packages
+import org.ossreviewtoolkit.workbench.ui.packages.PackagesViewModel
 import org.ossreviewtoolkit.workbench.ui.settings.Settings
+import org.ossreviewtoolkit.workbench.ui.settings.SettingsViewModel
 import org.ossreviewtoolkit.workbench.ui.summary.Summary
+import org.ossreviewtoolkit.workbench.ui.summary.SummaryViewModel
 import org.ossreviewtoolkit.workbench.ui.violations.Violations
+import org.ossreviewtoolkit.workbench.ui.violations.ViolationsViewModel
 import org.ossreviewtoolkit.workbench.ui.vulnerabilities.Vulnerabilities
+import org.ossreviewtoolkit.workbench.ui.vulnerabilities.VulnerabilitiesViewModel
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -148,9 +162,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val error by controller.error.collectAsState()
 
     // The UI can still show a result for a moment after it was closed, then there is no navigation anymore.
-    val navigation = controller.getNavigation(ortModel)
-    val backstackEntry = navigation?.backstackEntry?.collectAsState()?.value
-    if (navigation == null || backstackEntry == null) return
+    val navigation = controller.getNavigation(ortModel) ?: return
 
     Column {
         val ortModels by controller.ortModels.collectAsState()
@@ -169,42 +181,57 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
         error?.let { ErrorBanner(it, onDismiss = controller::clearError) }
 
         Row {
-            val currentMenuItem = (backstackEntry.screen as? MainScreen)?.menuItem
-
             Menu(
-                currentMenuItem,
+                navigation.currentRoute.menuItem,
                 apiState,
                 useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
                 onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
                 onSelectMenuItem = navigation::navigate
             )
 
-            Content(
-                backstackEntry,
-                onSelectPackage = navigation::openPackageDetails,
-                onBack = navigation::back
-            )
+            Content(controller, ortModel, navigation)
         }
     }
 }
 
 @Composable
-private fun Content(backstackEntry: BackstackEntry, onSelectPackage: (Identifier) -> Unit, onBack: () -> Unit) {
-    if (backstackEntry.screen !is MainScreen<*>) {
-        // TODO: Show error.
-        return
-    }
+private fun Content(controller: WorkbenchController, ortModel: OrtModel, navigation: ResultNavigation) {
+    // Use a separate composition per result, so that the remembered entry decorators and the saved UI state of the
+    // screens are never shared between results.
+    key(navigation) {
+        NavDisplay(
+            backStack = navigation.backStack,
+            onBack = navigation::back,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(navigation.entryViewModelStores)
+            ),
+            entryProvider = entryProvider {
+                // The view models of the top-level screens are stored in the navigation, so that they are kept while
+                // other screens are shown.
+                entry<Route.Summary> { Summary(viewModel(navigation) { SummaryViewModel(ortModel) }) }
 
-    when (backstackEntry.screen) {
-        is MainScreen.Summary -> Summary(backstackEntry.viewModel())
-        is MainScreen.Packages -> Packages(backstackEntry.viewModel(), onSelectPackage)
-        is MainScreen.Dependencies -> Dependencies(backstackEntry.viewModel())
-        is MainScreen.Issues -> Issues(backstackEntry.viewModel())
-        is MainScreen.RuleViolations -> Violations(backstackEntry.viewModel())
-        is MainScreen.Vulnerabilities -> Vulnerabilities(backstackEntry.viewModel())
-        is MainScreen.Settings -> Settings(backstackEntry.viewModel())
+                entry<Route.Packages> {
+                    Packages(viewModel(navigation) { PackagesViewModel(ortModel) }, navigation::openPackageDetails)
+                }
 
-        is MainScreen.PackageDetails -> PackageDetails(backstackEntry.viewModel(), onBack)
+                entry<Route.Dependencies> { Dependencies(viewModel(navigation) { DependenciesViewModel(ortModel) }) }
+                entry<Route.Issues> { Issues(viewModel(navigation) { IssuesViewModel(ortModel) }) }
+                entry<Route.RuleViolations> { Violations(viewModel(navigation) { ViolationsViewModel(ortModel) }) }
+
+                entry<Route.Vulnerabilities> {
+                    Vulnerabilities(viewModel(navigation) { VulnerabilitiesViewModel(ortModel) })
+                }
+
+                entry<Route.Settings> { Settings(viewModel(navigation) { SettingsViewModel(controller) }) }
+
+                // The view model of the package details is stored in the back stack entry, so that it is cleared when
+                // the entry is removed.
+                entry<Route.PackageDetails> { route ->
+                    PackageDetails(viewModel { PackageDetailsViewModel(ortModel, route.id) }, navigation::back)
+                }
+            }
+        )
     }
 }
 
