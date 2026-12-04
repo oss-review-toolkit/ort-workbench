@@ -1,5 +1,11 @@
 package org.ossreviewtoolkit.workbench
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+
 import io.kotest.matchers.shouldBe
 
 import java.io.File
@@ -52,3 +58,10 @@ suspend fun <T> Flow<T>.awaitValue(predicate: (T) -> Boolean): T = withTimeout(3
  */
 suspend inline fun <reified R> Flow<*>.awaitValueOfType(crossinline predicate: (R) -> Boolean = { true }): R =
     awaitValue { it is R && predicate(it) } as R
+
+/** A view model without any state, to check when a [ViewModelStore] clears its view models. */
+class TestViewModel : ViewModel()
+
+/** Create a [TestViewModel] in this [ViewModelStore]. */
+fun ViewModelStore.createTestViewModel(): TestViewModel =
+    ViewModelProvider.create(this, viewModelFactory { initializer { TestViewModel() } })[TestViewModel::class]

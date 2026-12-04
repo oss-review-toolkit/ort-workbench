@@ -79,7 +79,7 @@ class WorkbenchController {
 
         val previousOrtModel = ortModel.value
         val newOrtModel = OrtModel(settings)
-        navigations[newOrtModel] = ResultNavigation(this, newOrtModel)
+        navigations[newOrtModel] = ResultNavigation()
 
         _ortModels.value = mutex.withLock { _ortModels.value + newOrtModel }
         _ortModel.value = newOrtModel

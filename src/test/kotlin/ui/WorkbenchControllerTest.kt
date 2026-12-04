@@ -13,6 +13,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeout
 
 import org.ossreviewtoolkit.workbench.awaitValue
+import org.ossreviewtoolkit.workbench.createTestViewModel
 import org.ossreviewtoolkit.workbench.testResultFile
 
 class WorkbenchControllerTest : WordSpec({
@@ -22,7 +23,7 @@ class WorkbenchControllerTest : WordSpec({
             controller.openOrtResult(testResultFile)
             val ortModel = controller.ortModel.value.shouldNotBeNull()
             val navigation = controller.getNavigation(ortModel).shouldNotBeNull()
-            val viewModel = navigation.backstackEntry.value.shouldNotBeNull().viewModel
+            val viewModel = navigation.viewModelStore.createTestViewModel()
 
             controller.closeOrtModel(ortModel.info.awaitValue { it != null }.shouldNotBeNull())
 

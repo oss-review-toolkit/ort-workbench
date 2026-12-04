@@ -4,98 +4,83 @@ import androidx.lifecycle.viewModelScope
 
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.containExactly
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 
 import kotlinx.coroutines.isActive
 
-import org.ossreviewtoolkit.workbench.createTestOrtModel
+import org.ossreviewtoolkit.workbench.createTestViewModel
 import org.ossreviewtoolkit.workbench.libAId
-import org.ossreviewtoolkit.workbench.ui.MainScreen
 import org.ossreviewtoolkit.workbench.ui.MenuItem
-import org.ossreviewtoolkit.workbench.ui.WorkbenchController
 
 class ResultNavigationTest : WordSpec({
     "ResultNavigation" should {
         "show the summary first" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            val navigation = ResultNavigation()
 
-            navigation.currentScreen shouldBe MainScreen.Summary(ortModel)
-        }
-
-        "only create the screens that were opened" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
-            navigation.backStack should containExactly(MainScreen.Summary(ortModel))
-
-            navigation.navigate(MenuItem.ISSUES)
-            navigation.navigate(MenuItem.SUMMARY)
-
-            navigation.backStack should containExactly(MainScreen.Issues(ortModel), MainScreen.Summary(ortModel))
+            navigation.currentRoute shouldBe Route.Summary
         }
 
         "navigate to the screen of a menu item" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            val navigation = ResultNavigation()
 
             navigation.navigate(MenuItem.ISSUES)
 
-            navigation.currentScreen shouldBe MainScreen.Issues(ortModel)
+            navigation.currentRoute shouldBe Route.Issues
         }
 
         "open the details of a package and go back" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            val navigation = ResultNavigation()
             navigation.navigate(MenuItem.PACKAGES)
 
             navigation.openPackageDetails(libAId)
 
-            navigation.currentScreen shouldBe MainScreen.PackageDetails(ortModel, libAId)
+            navigation.currentRoute shouldBe Route.PackageDetails(libAId)
 
             navigation.back()
 
-            navigation.currentScreen shouldBe MainScreen.Packages(ortModel)
+            navigation.currentRoute shouldBe Route.Packages
+        }
+
+        "not go back from a top-level screen" {
+            val navigation = ResultNavigation()
+            navigation.navigate(MenuItem.ISSUES)
+
+            navigation.back()
+
+            navigation.backStack should containExactly(Route.Issues)
         }
 
         "remove the package details when navigating via the menu" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            val navigation = ResultNavigation()
             navigation.navigate(MenuItem.PACKAGES)
             navigation.openPackageDetails(libAId)
-            val viewModel = navigation.backstackEntry.value.shouldNotBeNull().viewModel
 
             navigation.navigate(MenuItem.ISSUES)
 
-            navigation.backStack should containExactly(
-                MainScreen.Summary(ortModel),
-                MainScreen.Packages(ortModel),
-                MainScreen.Issues(ortModel)
-            )
-            viewModel.viewModelScope.isActive shouldBe false
+            navigation.backStack should containExactly(Route.Issues)
         }
 
-        "close the view model of the shown screen when it is closed" {
-            val navigation = ResultNavigation(WorkbenchController(), createTestOrtModel())
-            val viewModel = navigation.backstackEntry.value.shouldNotBeNull().viewModel
+        "clear all view models when it is closed" {
+            val navigation = ResultNavigation()
+            val viewModel = navigation.viewModelStore.createTestViewModel()
+            val entryViewModel =
+                navigation.entryViewModelStores.getOrCreate(Route.PackageDetails(libAId)).createTestViewModel()
 
             navigation.close()
 
             viewModel.viewModelScope.isActive shouldBe false
+            entryViewModel.viewModelScope.isActive shouldBe false
         }
 
         "ignore navigation after it is closed" {
-            val ortModel = createTestOrtModel()
-            val navigation = ResultNavigation(WorkbenchController(), ortModel)
+            val navigation = ResultNavigation()
             navigation.close()
 
             navigation.navigate(MenuItem.ISSUES)
             navigation.openPackageDetails(libAId)
 
-            navigation.currentScreen shouldBe MainScreen.Summary(ortModel)
+            navigation.currentRoute shouldBe Route.Summary
         }
     }
 })
-
-private val ResultNavigation.currentScreen get() = backstackEntry.value?.screen
