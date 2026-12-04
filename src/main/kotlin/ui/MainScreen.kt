@@ -1,7 +1,8 @@
 package org.ossreviewtoolkit.workbench.ui
 
+import androidx.lifecycle.ViewModel
+
 import org.ossreviewtoolkit.model.Identifier
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.navigation.Screen
 import org.ossreviewtoolkit.workbench.ui.dependencies.DependenciesViewModel

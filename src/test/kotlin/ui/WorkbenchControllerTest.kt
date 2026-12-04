@@ -1,5 +1,7 @@
 package org.ossreviewtoolkit.workbench.ui
 
+import androidx.lifecycle.viewModelScope
+
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe

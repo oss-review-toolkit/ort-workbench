@@ -1,5 +1,7 @@
 package org.ossreviewtoolkit.workbench.ui.navigation
 
+import androidx.lifecycle.viewModelScope
+
 import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.containExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
