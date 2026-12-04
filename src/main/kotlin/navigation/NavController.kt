@@ -1,9 +1,9 @@
 package org.ossreviewtoolkit.workbench.navigation
 
+import androidx.lifecycle.ViewModel
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
 
 /**
  * The [NavController] manages the navigation backstack.
@@ -45,8 +45,7 @@ class NavController(
             backstack.remove(reuseEntry)
             backstack.addLast(reuseEntry)
         } else {
-            val viewModel = screen.createViewModel()
-            val newEntry = BackstackEntry(screen, viewModel)
+            val newEntry = BackstackEntry(screen)
             backstack.addLast(newEntry)
         }
 
@@ -54,7 +53,7 @@ class NavController(
     }
 
     /**
-     * Remove all entries whose screen matches the [predicate] from the backstack and [close][ViewModel.close] their
+     * Remove all entries whose screen matches the [predicate] from the backstack and clear their
      * [ViewModel]s.
      */
     fun removeAll(predicate: (Screen<*>) -> Boolean) {
@@ -62,7 +61,7 @@ class NavController(
         if (entries.isEmpty()) return
 
         backstack.removeAll(entries)
-        entries.forEach { it.viewModel.close() }
+        entries.forEach { it.clear() }
         _backstackEntry.value = backstack.lastOrNull()
     }
 
@@ -71,16 +70,16 @@ class NavController(
      */
     fun back() {
         backstack.removeLastOrNull()?.let { entry ->
-            entry.viewModel.close()
+            entry.clear()
             _backstackEntry.value = backstack.lastOrNull()
         }
     }
 
     /**
-     * Call this function when removing this [NavController]. This will [close][ViewModel.close] all [ViewModel]s in the
+     * Call this function when removing this [NavController]. This will clear all [ViewModel]s in the
      * backstack to ensure that all resources are released.
      */
     fun close() {
-        backstack.forEach { it.viewModel.close() }
+        backstack.forEach { it.clear() }
     }
 }

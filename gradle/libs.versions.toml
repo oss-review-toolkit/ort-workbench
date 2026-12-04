@@ -8,6 +8,7 @@ fileKit = "0.17.1"
 jackson = "2.23.0"
 kotest = "6.2.7"
 kotlinxCoroutines = "1.11.0"
+lifecycle = "2.11.0"
 log4jApi = "2.26.1"
 log4jApiKotlin = "1.5.0"
 logbackImpl = "1.6.8"
@@ -35,6 +36,7 @@ jacksonModuleKotlin = { module = "com.fasterxml.jackson.module:jackson-module-ko
 kotestAssertionsCore = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 kotestRunnerJunit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotlinxCoroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutines" }
+lifecycleViewModel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
 log4jApiKotlin = { module = "org.apache.logging.log4j:log4j-api-kotlin", version.ref = "log4jApiKotlin" }
 log4jApiToSlf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version.ref = "log4jApi" }
 logbackClassic = { module = "ch.qos.logback:logback-classic", version.ref = "logbackImpl" }

@@ -1,6 +1,6 @@
 package org.ossreviewtoolkit.workbench.navigation
 
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
+import androidx.lifecycle.ViewModel
 
 /**
  * An interface of screens that can be navigated to.

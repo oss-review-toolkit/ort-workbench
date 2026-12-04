@@ -1,5 +1,8 @@
 package org.ossreviewtoolkit.workbench.ui.issues
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,7 +11,6 @@ import kotlinx.coroutines.launch
 
 import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.model.Severity
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
 import org.ossreviewtoolkit.workbench.model.FilterData
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.ResolutionStatus

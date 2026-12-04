@@ -1,5 +1,8 @@
 package org.ossreviewtoolkit.workbench.ui.summary
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -16,7 +19,6 @@ import org.ossreviewtoolkit.model.config.RepositoryConfiguration
 import org.ossreviewtoolkit.model.yamlMapper
 import org.ossreviewtoolkit.reporter.IssueStatistics
 import org.ossreviewtoolkit.utils.ort.Environment
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
 import org.ossreviewtoolkit.workbench.model.OrtApi
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.utils.removeYamlPrefix

@@ -1,12 +1,14 @@
 package org.ossreviewtoolkit.workbench.ui.packagedetails
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 import org.ossreviewtoolkit.model.Identifier
-import org.ossreviewtoolkit.workbench.lifecycle.ViewModel
 import org.ossreviewtoolkit.workbench.model.OrtApi
 import org.ossreviewtoolkit.workbench.model.OrtModel
 
