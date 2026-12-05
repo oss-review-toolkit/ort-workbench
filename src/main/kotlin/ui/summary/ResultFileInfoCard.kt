@@ -20,7 +20,7 @@ import com.halilibo.richtext.markdown.Markdown
 import com.halilibo.richtext.ui.material.RichText
 
 import com.seanproctor.datatable.DataColumn
-import com.seanproctor.datatable.material.DataTable
+import com.seanproctor.datatable.material3.DataTable
 
 import java.time.Instant
 

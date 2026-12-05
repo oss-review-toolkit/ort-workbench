@@ -30,7 +30,7 @@ composeMaterial3 = { module = "org.jetbrains.compose.material3:material3", versi
 composeMaterialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
 composeUi = { module = "org.jetbrains.compose.ui:ui", version.ref = "composePlugin" }
 composeUiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composePlugin" }
-dataTableMaterial = { module = "com.seanproctor:data-table-material", version.ref = "dataTableMaterial" }
+dataTableMaterial3 = { module = "com.seanproctor:data-table-material3", version.ref = "dataTableMaterial" }
 detektFormatting = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detektPlugin" }
 fileKitCore = { module = "io.github.vinceglb:filekit-core", version.ref = "fileKit" }
 fileKitDialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "fileKit" }

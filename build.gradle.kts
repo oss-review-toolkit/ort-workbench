@@ -24,7 +24,7 @@ dependencies {
     implementation(libs.composeMaterial)
     implementation(libs.composeMaterial3)
     implementation(libs.composeUi)
-    implementation(libs.dataTableMaterial)
+    implementation(libs.dataTableMaterial3)
     implementation(libs.jacksonModuleKotlin)
     implementation(libs.kotlinxCoroutinesSwing)
     implementation(libs.lifecycleViewModel)
