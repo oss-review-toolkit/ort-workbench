@@ -24,4 +24,3 @@ val Yellow = Color(color = 0xFFFAD400)
 
 val Hint = Blue
 val Warning = Yellow
-val Error = Red
