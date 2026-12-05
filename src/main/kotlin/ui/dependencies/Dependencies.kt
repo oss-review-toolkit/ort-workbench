@@ -118,7 +118,7 @@ fun Dependencies(viewModel: DependenciesViewModel) {
                                     when (item.node.value) {
                                         is DependencyTreeProject -> ProjectDetails(item.node.value)
                                         is DependencyTreeScope -> ScopeDetails(item.node.value)
-                                        is DependencyTreePackage -> PackageDetails(item.node.value)
+                                        is DependencyTreePackage -> PackageSidePanel(item.node.value)
                                         is DependencyTreeError -> ErrorDetails(item.node.value)
                                     }
                                 }
@@ -349,7 +349,7 @@ fun ErrorDetails(item: DependencyTreeError) {
 }
 
 @Composable
-fun PackageDetails(item: DependencyTreePackage) {
+fun PackageSidePanel(item: DependencyTreePackage) {
     val scrollState = rememberScrollState()
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -405,7 +405,7 @@ fun PackageDetails(item: DependencyTreePackage) {
 
 @Composable
 @Preview
-private fun PackageDetailsPreview() {
+private fun PackageSidePanelPreview() {
     val pkg = CuratedPackage(
         metadata = Package(
             id = Identifier("Maven:com.example:package:1.0.0"),
@@ -449,7 +449,7 @@ private fun PackageDetailsPreview() {
     )
 
     Preview {
-        PackageDetails(
+        PackageSidePanel(
             DependencyTreePackage(
                 id = pkg.metadata.id,
                 uncuratedPackage = pkg.metadata,
