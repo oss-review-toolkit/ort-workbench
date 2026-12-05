@@ -2,9 +2,10 @@ package org.ossreviewtoolkit.workbench.composables
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,7 +13,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 import org.ossreviewtoolkit.model.Severity
-import org.ossreviewtoolkit.workbench.theme.Error
 import org.ossreviewtoolkit.workbench.theme.Hint
 import org.ossreviewtoolkit.workbench.theme.LightGray
 import org.ossreviewtoolkit.workbench.theme.Warning
@@ -31,7 +31,7 @@ fun SeverityIcon(severity: Severity, resolved: Boolean = false, size: Dp = 24.dp
         when (severity) {
             Severity.HINT -> Hint
             Severity.WARNING -> Warning
-            Severity.ERROR -> Error
+            Severity.ERROR -> MaterialTheme.colorScheme.error
         }
     }
 
