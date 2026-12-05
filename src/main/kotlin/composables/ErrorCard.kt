@@ -1,14 +1,15 @@
 package org.ossreviewtoolkit.workbench.composables
 
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ErrorCard(message: String) {
-    Card(backgroundColor = MaterialTheme.colors.error) {
+    ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.error)) {
         Text(text = message)
     }
 }
