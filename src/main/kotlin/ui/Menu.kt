@@ -13,14 +13,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Switch
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -43,18 +42,22 @@ fun Menu(
     onSwitchUseOnlyResolvedConfiguration: () -> Unit,
     onSelectMenuItem: (MenuItem) -> Unit
 ) {
-    Surface(modifier = Modifier.fillMaxHeight().width(200.dp).zIndex(zIndex = 3f), elevation = 8.dp) {
+    Surface(
+        modifier = Modifier.fillMaxHeight().width(200.dp).zIndex(zIndex = 3f),
+        tonalElevation = 8.dp,
+        shadowElevation = 8.dp
+    ) {
         Column(
             modifier = Modifier.padding(vertical = 20.dp)
         ) {
-            CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                 MenuItem.entries.filter { it != MenuItem.SETTINGS }.forEach { item ->
                     MenuRow(item, currentItem) { onSelectMenuItem(item) }
                 }
 
                 Box(modifier = Modifier.weight(1f))
 
-                Divider()
+                HorizontalDivider()
 
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 20.dp),
@@ -62,7 +65,7 @@ fun Menu(
                 ) {
                     Text(
                         text = "Use only resolved configuration",
-                        style = MaterialTheme.typography.h6,
+                        style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -91,17 +94,17 @@ fun Menu(
                     }
                 }
 
-                Divider()
+                HorizontalDivider()
 
                 MenuRow(MenuItem.SETTINGS, currentItem) { onSelectMenuItem(MenuItem.SETTINGS) }
 
-                Divider()
+                HorizontalDivider()
 
                 Text(
                     "ORT version $ORT_VERSION",
                     modifier = Modifier.fillMaxWidth().padding(top = 15.dp),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.caption
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         }
@@ -111,7 +114,7 @@ fun Menu(
 @Composable
 fun MenuRow(item: MenuItem, currentItem: MenuItem?, onSelect: () -> Unit) {
     val isCurrent = item == currentItem
-    val currentBackground = MaterialTheme.colors.background
+    val currentBackground = MaterialTheme.colorScheme.background
 
     Row(
         modifier = Modifier.clickable { onSelect() }
@@ -125,7 +128,7 @@ fun MenuRow(item: MenuItem, currentItem: MenuItem?, onSelect: () -> Unit) {
 
         Text(
             text = item.label,
-            style = MaterialTheme.typography.h6,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
         )
     }
