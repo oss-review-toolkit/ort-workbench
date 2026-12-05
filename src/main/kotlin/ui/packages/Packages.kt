@@ -21,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -127,9 +126,9 @@ fun PackageCard(
 
                         // TODO: Add links to other view, pre-filtered by this package.
                         // TODO: Take resolutions into account.
-                        IconText(rememberVectorPainter(Icons.Default.BugReport), issues.toString())
-                        IconText(rememberVectorPainter(Icons.Default.Gavel), ruleViolations.toString())
-                        IconText(rememberVectorPainter(Icons.Default.LockOpen), vulnerabilities.toString())
+                        IconText(Icons.Default.BugReport, issues.toString())
+                        IconText(Icons.Default.Gavel, ruleViolations.toString())
+                        IconText(Icons.Default.LockOpen, vulnerabilities.toString())
 
                         TextButton(
                             onClick = onSelectPackage,
