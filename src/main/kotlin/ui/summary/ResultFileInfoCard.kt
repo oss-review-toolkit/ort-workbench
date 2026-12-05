@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +43,7 @@ fun ResultFileInfoCard(info: ResultFileInfo) {
     ) {
         Row(modifier = Modifier.padding(vertical = 15.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(modifier = Modifier.weight(0.75f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("File Info", style = MaterialTheme.typography.h6)
+                Text("File Info", style = MaterialTheme.typography.titleLarge)
 
                 TwoColumnTable(
                     headers = "Property" to "Value",
@@ -56,7 +56,7 @@ fun ResultFileInfoCard(info: ResultFileInfo) {
             }
 
             Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Repository Configuration", style = MaterialTheme.typography.h6)
+                Text("Repository Configuration", style = MaterialTheme.typography.titleLarge)
 
                 val stats = info.repositoryConfigurationStats
 
@@ -77,7 +77,7 @@ fun ResultFileInfoCard(info: ResultFileInfo) {
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("VCS Info", style = MaterialTheme.typography.h6)
+            Text("VCS Info", style = MaterialTheme.typography.titleLarge)
 
             DataTable(
                 modifier = Modifier.fillMaxWidth(),

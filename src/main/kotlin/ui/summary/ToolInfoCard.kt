@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -88,7 +88,7 @@ fun ToolInfoCard(
 
             if (info.serializedConfig != null) {
                 Column(modifier = Modifier.weight(0.75f)) {
-                    Text("Config", style = MaterialTheme.typography.h6)
+                    Text("Config", style = MaterialTheme.typography.titleLarge)
 
                     val configMarkdown = remember(info.serializedConfig) {
                         """
@@ -145,7 +145,7 @@ fun ToolInfoCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 16.dp)) {
                     info.environment?.let { environment ->
                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Environment", style = MaterialTheme.typography.h6)
+                            Text("Environment", style = MaterialTheme.typography.titleLarge)
 
                             TwoColumnTable(headers = "Property" to "Value", data = environment)
                         }
@@ -153,7 +153,7 @@ fun ToolInfoCard(
 
                     info.environmentVariables?.let { environmentVariables ->
                         Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Environment Variables", style = MaterialTheme.typography.h6)
+                            Text("Environment Variables", style = MaterialTheme.typography.titleLarge)
 
                             TwoColumnTable(headers = "Variable" to "Value", data = environmentVariables)
                         }
