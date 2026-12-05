@@ -35,13 +35,11 @@ import org.ossreviewtoolkit.utils.ort.ORT_VERSION
 import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.Tooltip
 import org.ossreviewtoolkit.workbench.composables.enumcase
-import org.ossreviewtoolkit.workbench.model.OrtApiState
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Menu(
     currentItem: MenuItem?,
-    apiState: OrtApiState,
     useOnlyResolvedConfiguration: Boolean,
     onSwitchUseOnlyResolvedConfiguration: () -> Unit,
     onSelectMenuItem: (MenuItem) -> Unit
@@ -51,12 +49,12 @@ fun Menu(
             modifier = Modifier.padding(vertical = 20.dp)
         ) {
             CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
-                MenuRow(MenuItem.SUMMARY, currentItem, apiState) { onSelectMenuItem(MenuItem.SUMMARY) }
-                MenuRow(MenuItem.PACKAGES, currentItem, apiState) { onSelectMenuItem(MenuItem.PACKAGES) }
-                MenuRow(MenuItem.DEPENDENCIES, currentItem, apiState) { onSelectMenuItem(MenuItem.DEPENDENCIES) }
-                MenuRow(MenuItem.ISSUES, currentItem, apiState) { onSelectMenuItem(MenuItem.ISSUES) }
-                MenuRow(MenuItem.RULE_VIOLATIONS, currentItem, apiState) { onSelectMenuItem(MenuItem.RULE_VIOLATIONS) }
-                MenuRow(MenuItem.VULNERABILITIES, currentItem, apiState) { onSelectMenuItem(MenuItem.VULNERABILITIES) }
+                MenuRow(MenuItem.SUMMARY, currentItem) { onSelectMenuItem(MenuItem.SUMMARY) }
+                MenuRow(MenuItem.PACKAGES, currentItem) { onSelectMenuItem(MenuItem.PACKAGES) }
+                MenuRow(MenuItem.DEPENDENCIES, currentItem) { onSelectMenuItem(MenuItem.DEPENDENCIES) }
+                MenuRow(MenuItem.ISSUES, currentItem) { onSelectMenuItem(MenuItem.ISSUES) }
+                MenuRow(MenuItem.RULE_VIOLATIONS, currentItem) { onSelectMenuItem(MenuItem.RULE_VIOLATIONS) }
+                MenuRow(MenuItem.VULNERABILITIES, currentItem) { onSelectMenuItem(MenuItem.VULNERABILITIES) }
 
                 Box(modifier = Modifier.weight(1f))
 
@@ -99,7 +97,7 @@ fun Menu(
 
                 Divider()
 
-                MenuRow(MenuItem.SETTINGS, currentItem, apiState) { onSelectMenuItem(MenuItem.SETTINGS) }
+                MenuRow(MenuItem.SETTINGS, currentItem) { onSelectMenuItem(MenuItem.SETTINGS) }
 
                 Divider()
 
@@ -115,29 +113,25 @@ fun Menu(
 }
 
 @Composable
-fun MenuRow(item: MenuItem, currentItem: MenuItem?, apiState: OrtApiState, onSelect: () -> Unit) {
-    val isEnabled = item == MenuItem.SUMMARY || apiState == OrtApiState.READY
+fun MenuRow(item: MenuItem, currentItem: MenuItem?, onSelect: () -> Unit) {
+    val isCurrent = item == currentItem
+    val currentBackground = MaterialTheme.colors.background
 
-    if (isEnabled) {
-        val isCurrent = item == currentItem
-        val currentBackground = MaterialTheme.colors.background
+    Row(
+        modifier = Modifier.clickable { onSelect() }
+            .then(if (isCurrent) Modifier.background(currentBackground) else Modifier)
+            .fillMaxWidth()
+            .padding(vertical = 8.dp, horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(item.icon, item.name)
 
-        Row(
-            modifier = Modifier.clickable { onSelect() }
-                .then(if (isCurrent) Modifier.background(currentBackground) else Modifier)
-                .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(item.icon, item.name)
-
-            Text(
-                text = item.name.enumcase(),
-                style = MaterialTheme.typography.h6,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
-            )
-        }
+        Text(
+            text = item.name.enumcase(),
+            style = MaterialTheme.typography.h6,
+            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
+        )
     }
 }
 
@@ -145,6 +139,6 @@ fun MenuRow(item: MenuItem, currentItem: MenuItem?, apiState: OrtApiState, onSel
 @Preview
 private fun MenuPreview() {
     Preview {
-        Menu(currentItem = MenuItem.SUMMARY, OrtApiState.READY, true, {}, {})
+        Menu(currentItem = MenuItem.SUMMARY, true, {}, {})
     }
 }
