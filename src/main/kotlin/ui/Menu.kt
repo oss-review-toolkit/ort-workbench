@@ -34,7 +34,6 @@ import androidx.compose.ui.zIndex
 import org.ossreviewtoolkit.utils.ort.ORT_VERSION
 import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.Tooltip
-import org.ossreviewtoolkit.workbench.composables.enumcase
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -122,10 +121,10 @@ fun MenuRow(item: MenuItem, currentItem: MenuItem?, onSelect: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(item.icon, item.name)
+        Icon(item.icon, contentDescription = item.label)
 
         Text(
-            text = item.name.enumcase(),
+            text = item.label,
             style = MaterialTheme.typography.h6,
             fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
         )

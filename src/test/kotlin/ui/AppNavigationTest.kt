@@ -115,7 +115,7 @@ class AppNavigationTest : WordSpec({
 
 @OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.selectMenuItem(item: MenuItem) {
-    onNodeWithContentDescription(item.name).performClick()
+    onNodeWithContentDescription(item.label).performClick()
 }
 
 @OptIn(ExperimentalTestApi::class)
