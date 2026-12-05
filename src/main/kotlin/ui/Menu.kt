@@ -49,12 +49,9 @@ fun Menu(
             modifier = Modifier.padding(vertical = 20.dp)
         ) {
             CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
-                MenuRow(MenuItem.SUMMARY, currentItem) { onSelectMenuItem(MenuItem.SUMMARY) }
-                MenuRow(MenuItem.PACKAGES, currentItem) { onSelectMenuItem(MenuItem.PACKAGES) }
-                MenuRow(MenuItem.DEPENDENCIES, currentItem) { onSelectMenuItem(MenuItem.DEPENDENCIES) }
-                MenuRow(MenuItem.ISSUES, currentItem) { onSelectMenuItem(MenuItem.ISSUES) }
-                MenuRow(MenuItem.RULE_VIOLATIONS, currentItem) { onSelectMenuItem(MenuItem.RULE_VIOLATIONS) }
-                MenuRow(MenuItem.VULNERABILITIES, currentItem) { onSelectMenuItem(MenuItem.VULNERABILITIES) }
+                MenuItem.entries.filter { it != MenuItem.SETTINGS }.forEach { item ->
+                    MenuRow(item, currentItem) { onSelectMenuItem(item) }
+                }
 
                 Box(modifier = Modifier.weight(1f))
 
