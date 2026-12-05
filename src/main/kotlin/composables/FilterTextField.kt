@@ -5,14 +5,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 import kotlinx.coroutines.flow.drop
+
+private const val CONTAINER_ALPHA = 0.12f
+private const val HINT_ALPHA = 0.7f
 
 @Composable
 fun FilterTextField(
@@ -52,12 +54,17 @@ fun FilterTextField(
         lineLimits = TextFieldLineLimits.SingleLine,
         leadingIcon = { Icon(image, label) },
         shape = RoundedCornerShape(10.dp),
-        colors = TextFieldDefaults.textFieldColors(
+        colors = TextFieldDefaults.colors(
+            focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+            unfocusedTextColor = MaterialTheme.colorScheme.onPrimary,
+            focusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = CONTAINER_ALPHA),
+            unfocusedContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = CONTAINER_ALPHA),
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
-            textColor = MaterialTheme.colors.onPrimary.copy(ContentAlpha.high),
-            leadingIconColor = MaterialTheme.colors.onPrimary.copy(ContentAlpha.medium),
-            placeholderColor = MaterialTheme.colors.onPrimary.copy(ContentAlpha.medium)
+            focusedLeadingIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = HINT_ALPHA),
+            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = HINT_ALPHA),
+            focusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = HINT_ALPHA),
+            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = HINT_ALPHA)
         ),
         modifier = modifier.widthIn(max = 300.dp)
     )
