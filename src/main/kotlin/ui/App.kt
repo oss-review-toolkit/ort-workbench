@@ -158,7 +158,6 @@ fun App(controller: WorkbenchController) {
 fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value ?: return
-    val apiState by ortModel.state.collectAsState()
     val error by controller.error.collectAsState()
 
     // The UI can still show a result for a moment after it was closed, then there is no navigation anymore.
@@ -183,7 +182,6 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
         Row {
             Menu(
                 navigation.currentRoute.menuItem,
-                apiState,
                 useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
                 onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
                 onSelectMenuItem = navigation::navigate
