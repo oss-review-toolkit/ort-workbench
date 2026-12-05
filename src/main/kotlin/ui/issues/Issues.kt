@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Card
-import androidx.compose.material.Divider
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import org.ossreviewtoolkit.workbench.composables.SeverityIcon
 import org.ossreviewtoolkit.workbench.model.ResolutionStatus
 import org.ossreviewtoolkit.workbench.model.ResolvedIssue
 import org.ossreviewtoolkit.workbench.model.Tool
+import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
 fun Issues(viewModel: IssuesViewModel) {
@@ -74,7 +76,11 @@ fun Issues(viewModel: IssuesViewModel) {
 
 @Composable
 fun IssueCard(issue: ResolvedIssue) {
-    Card(modifier = Modifier.fillMaxWidth(), elevation = 8.dp) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedSurfaceColors(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -86,12 +92,12 @@ fun IssueCard(issue: ResolvedIssue) {
                 Text("Source: ${issue.source}")
             }
 
-            if (issue.resolutions.isNotEmpty()) Divider()
+            if (issue.resolutions.isNotEmpty()) HorizontalDivider()
 
             issue.resolutions.forEach { resolution ->
                 Text("Resolved: ${resolution.reason}", fontWeight = FontWeight.Bold)
                 ExpandableText(resolution.comment)
-                Divider()
+                HorizontalDivider()
             }
 
             ExpandableText(issue.message, fontFamily = FontFamily.Monospace)
