@@ -3,8 +3,8 @@
 package org.ossreviewtoolkit.workbench.theme
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.Text
-import androidx.compose.material.Typography
+import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -15,68 +15,68 @@ import androidx.compose.ui.unit.sp
 import org.ossreviewtoolkit.workbench.composables.Preview
 
 val Typography = Typography(
-    h1 = TextStyle(
+    displayLarge = TextStyle(
         fontWeight = FontWeight.Light,
         fontSize = 48.sp,
         letterSpacing = (-1.5).sp
     ),
-    h2 = TextStyle(
+    displayMedium = TextStyle(
         fontWeight = FontWeight.Light,
         fontSize = 32.sp,
         letterSpacing = (-0.5).sp
     ),
-    h3 = TextStyle(
+    displaySmall = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 24.sp,
         letterSpacing = 0.sp
     ),
-    h4 = TextStyle(
+    headlineMedium = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 20.sp,
         letterSpacing = 0.25.sp
     ),
-    h5 = TextStyle(
+    headlineSmall = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         letterSpacing = 0.sp
     ),
-    h6 = TextStyle(
+    titleLarge = TextStyle(
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.15.sp
     ),
-    subtitle1 = TextStyle(
+    titleMedium = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         letterSpacing = 0.15.sp
     ),
-    subtitle2 = TextStyle(
+    titleSmall = TextStyle(
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         letterSpacing = 0.1.sp
     ),
-    body1 = TextStyle(
+    bodyLarge = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         letterSpacing = 0.5.sp
     ),
-    body2 = TextStyle(
+    bodyMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         letterSpacing = 0.25.sp
     ),
-    button = TextStyle(
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        letterSpacing = 1.25.sp
-    ),
-    caption = TextStyle(
+    bodySmall = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
         letterSpacing = 0.4.sp
     ),
-    overline = TextStyle(
+    labelLarge = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        letterSpacing = 1.25.sp
+    ),
+    labelSmall = TextStyle(
         fontWeight = FontWeight.Normal,
         fontSize = 10.sp,
         letterSpacing = 1.5.sp
@@ -88,19 +88,19 @@ val Typography = Typography(
 private fun TypographyPreview() {
     Preview {
         Column {
-            Text("Header 1", style = Typography.h1)
-            Text("Header 2", style = Typography.h2)
-            Text("Header 3", style = Typography.h3)
-            Text("Header 4", style = Typography.h4)
-            Text("Header 5", style = Typography.h5)
-            Text("Header 6", style = Typography.h6)
-            Text("Subtitle 1", style = Typography.subtitle1)
-            Text("Subtitle 2", style = Typography.subtitle2)
-            Text("Body 1", style = Typography.body1)
-            Text("Body 2", style = Typography.body2)
-            Text("Button", style = Typography.button)
-            Text("Caption", style = Typography.caption)
-            Text("Overline", style = Typography.overline)
+            Text("Display Large", style = Typography.displayLarge)
+            Text("Display Medium", style = Typography.displayMedium)
+            Text("Display Small", style = Typography.displaySmall)
+            Text("Headline Medium", style = Typography.headlineMedium)
+            Text("Headline Small", style = Typography.headlineSmall)
+            Text("Title Large", style = Typography.titleLarge)
+            Text("Title Medium", style = Typography.titleMedium)
+            Text("Title Small", style = Typography.titleSmall)
+            Text("Body Large", style = Typography.bodyLarge)
+            Text("Body Medium", style = Typography.bodyMedium)
+            Text("Body Small", style = Typography.bodySmall)
+            Text("Label Large", style = Typography.labelLarge)
+            Text("Label Small", style = Typography.labelSmall)
         }
     }
 }
