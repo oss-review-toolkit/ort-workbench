@@ -25,7 +25,6 @@ kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlinPlugin" }
 [libraries]
 composeComponentsResources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composePlugin" }
 composeFoundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composePlugin" }
-composeMaterial = { module = "org.jetbrains.compose.material:material", version.ref = "composePlugin" }
 composeMaterial3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composePlugin" }
 composeMaterialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
 composeUi = { module = "org.jetbrains.compose.ui:ui", version.ref = "composePlugin" }
