@@ -38,7 +38,6 @@ import androidx.compose.ui.zIndex
 
 import org.jetbrains.compose.resources.imageResource
 
-import org.ossreviewtoolkit.workbench.composables.conditional
 import org.ossreviewtoolkit.workbench.model.OrtModelInfo
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_white
@@ -99,6 +98,8 @@ fun OrtModelSelector(
                 Text("Open ORT result file")
             }
 
+            val selectedBackground = MaterialTheme.colors.background
+
             ortModelInfos.forEach { modelInfo ->
                 Divider()
 
@@ -107,8 +108,9 @@ fun OrtModelSelector(
                         expanded = false
                         onSelectModel(modelInfo)
                     },
-                    modifier = Modifier.fillMaxWidth()
-                        .conditional(modelInfo == selectedOrtModel) { background(MaterialTheme.colors.background) }
+                    modifier = Modifier.fillMaxWidth().then(
+                        if (modelInfo == selectedOrtModel) Modifier.background(selectedBackground) else Modifier
+                    )
                 ) {
                     val projects = modelInfo.projectsByPackageManager.entries.joinToString { "${it.value} ${it.key}" }
 

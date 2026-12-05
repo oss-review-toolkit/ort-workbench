@@ -34,7 +34,6 @@ import androidx.compose.ui.zIndex
 import org.ossreviewtoolkit.utils.ort.ORT_VERSION
 import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.Tooltip
-import org.ossreviewtoolkit.workbench.composables.conditional
 import org.ossreviewtoolkit.workbench.composables.enumcase
 import org.ossreviewtoolkit.workbench.model.OrtApiState
 
@@ -121,10 +120,11 @@ fun MenuRow(item: MenuItem, currentItem: MenuItem?, apiState: OrtApiState, onSel
 
     if (isEnabled) {
         val isCurrent = item == currentItem
+        val currentBackground = MaterialTheme.colors.background
 
         Row(
             modifier = Modifier.clickable { onSelect() }
-                .conditional(isCurrent) { background(MaterialTheme.colors.background) }
+                .then(if (isCurrent) Modifier.background(currentBackground) else Modifier)
                 .fillMaxWidth()
                 .padding(vertical = 8.dp, horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
