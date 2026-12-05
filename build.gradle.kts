@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.bundles.richtext)
     implementation(libs.composeFoundation)
     implementation(libs.composeMaterial)
+    implementation(libs.composeMaterial3)
     implementation(libs.composeUi)
     implementation(libs.dataTableMaterial)
     implementation(libs.jacksonModuleKotlin)
