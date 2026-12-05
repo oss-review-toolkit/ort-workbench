@@ -97,9 +97,7 @@ fun OrtWorkbenchTheme(theme: WorkbenchTheme, content: @Composable () -> Unit) {
         typography = Typography,
         shapes = Shapes
     ) {
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            Material2Bridge(isDark, content)
-        }
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified, content = content)
     }
 }
 
