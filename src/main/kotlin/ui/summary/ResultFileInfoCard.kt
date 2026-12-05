@@ -17,7 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 import com.halilibo.richtext.markdown.Markdown
-import com.halilibo.richtext.ui.material.RichText
+import com.halilibo.richtext.ui.material3.RichText
 
 import com.seanproctor.datatable.DataColumn
 import com.seanproctor.datatable.material3.DataTable
