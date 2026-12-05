@@ -20,6 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
@@ -44,7 +47,8 @@ fun Link(text: String, tooltip: String? = null, icon: Painter? = null, enabled: 
 @Composable
 private fun LinkContent(text: String, icon: Painter?, enabled: Boolean, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.clickable { if (enabled) onClick() },
+        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
