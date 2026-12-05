@@ -8,16 +8,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Button
-import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +59,7 @@ import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_black
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_white
 import org.ossreviewtoolkit.workbench.theme.OrtWorkbenchTheme
+import org.ossreviewtoolkit.workbench.theme.isLight
 import org.ossreviewtoolkit.workbench.ui.dependencies.Dependencies
 import org.ossreviewtoolkit.workbench.ui.dependencies.DependenciesViewModel
 import org.ossreviewtoolkit.workbench.ui.issues.Issues
@@ -132,8 +135,8 @@ fun App(controller: WorkbenchController) {
                 target = dragAndDropTarget
             ),
             color = when {
-                isDragging -> MaterialTheme.colors.primaryVariant
-                else -> MaterialTheme.colors.background
+                isDragging -> MaterialTheme.colorScheme.primaryContainer
+                else -> MaterialTheme.colorScheme.background
             }
         ) {
             if (apiState == OrtApiState.READY) {
@@ -247,7 +250,7 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
         verticalArrangement = Arrangement.spacedBy(25.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val resource = if (MaterialTheme.colors.isLight) Res.drawable.ort_black else Res.drawable.ort_white
+        val resource = if (MaterialTheme.colorScheme.isLight()) Res.drawable.ort_black else Res.drawable.ort_white
 
         Image(imageResource(resource), contentDescription = "OSS Review Toolkit")
 
@@ -261,7 +264,7 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
         }
 
         error?.let {
-            Card(backgroundColor = MaterialTheme.colors.error) {
+            ElevatedCard(colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.error)) {
                 Text(text = it, modifier = Modifier.padding(10.dp))
             }
         }
@@ -270,14 +273,14 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
 
 @Composable
 private fun ErrorBanner(message: String, onDismiss: () -> Unit) {
-    Surface(color = MaterialTheme.colors.error, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(horizontal = 15.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(message, modifier = Modifier.weight(1f))
 
-            IconButton(onClick = onDismiss) {
+            IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                 Icon(Icons.Default.Close, contentDescription = "Dismiss")
             }
         }

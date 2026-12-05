@@ -1,6 +1,7 @@
 package org.ossreviewtoolkit.workbench.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -8,9 +9,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 
 import org.ossreviewtoolkit.workbench.model.WorkbenchTheme
+
+private const val LIGHT_LUMINANCE_THRESHOLD = 0.5f
 
 // The surface containers use the surface color, and the surface tint is white, so that elevated surfaces look like in
 // Material 2: they are lightened in the dark theme and keep their color in the light theme.
@@ -98,3 +102,8 @@ fun OrtWorkbenchTheme(theme: WorkbenchTheme, content: @Composable () -> Unit) {
         }
     }
 }
+
+/**
+ * Return whether this is a light color scheme, judged by the luminance of its background color.
+ */
+fun ColorScheme.isLight() = background.luminance() > LIGHT_LUMINANCE_THRESHOLD
