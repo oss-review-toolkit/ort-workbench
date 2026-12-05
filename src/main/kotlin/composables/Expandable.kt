@@ -8,14 +8,16 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun Expandable(
@@ -32,7 +34,7 @@ fun Expandable(
 
         IconButton(
             onClick = { expanded.targetState = !expanded.currentState },
-            modifier = Modifier.align(Alignment.Top)
+            modifier = Modifier.align(Alignment.Top).size(24.dp)
         ) {
             val image = if (expanded.currentState) Icons.Default.ExpandLess else Icons.Default.ExpandMore
             Icon(image, "expand")

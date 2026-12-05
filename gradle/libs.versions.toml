@@ -25,11 +25,11 @@ kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlinPlugin" }
 [libraries]
 composeComponentsResources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composePlugin" }
 composeFoundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composePlugin" }
-composeMaterial = { module = "org.jetbrains.compose.material:material", version.ref = "composePlugin" }
+composeMaterial3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composePlugin" }
 composeMaterialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
 composeUi = { module = "org.jetbrains.compose.ui:ui", version.ref = "composePlugin" }
 composeUiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composePlugin" }
-dataTableMaterial = { module = "com.seanproctor:data-table-material", version.ref = "dataTableMaterial" }
+dataTableMaterial3 = { module = "com.seanproctor:data-table-material3", version.ref = "dataTableMaterial" }
 detektFormatting = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detektPlugin" }
 fileKitCore = { module = "io.github.vinceglb:filekit-core", version.ref = "fileKit" }
 fileKitDialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "fileKit" }
@@ -45,10 +45,10 @@ log4jApiToSlf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version.
 logbackClassic = { module = "ch.qos.logback:logback-classic", version.ref = "logbackImpl" }
 navigation3Ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 richtextCommonmark = { module = "com.halilibo.compose-richtext:richtext-commonmark", version.ref = "richtext" }
-richtextUiMaterial = { module = "com.halilibo.compose-richtext:richtext-ui-material", version.ref = "richtext" }
+richtextUiMaterial3 = { module = "com.halilibo.compose-richtext:richtext-ui-material3", version.ref = "richtext" }
 
 [bundles]
 compose = ["composeComponentsResources", "composeMaterialIconsExtended"]
 fileKit = ["fileKitCore", "fileKitDialogs"]
 kotest = ["kotestAssertionsCore", "kotestRunnerJunit5"]
-richtext = ["richtextCommonmark", "richtextUiMaterial"]
+richtext = ["richtextCommonmark", "richtextUiMaterial3"]

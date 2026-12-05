@@ -14,14 +14,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -74,6 +75,7 @@ import org.ossreviewtoolkit.workbench.composables.WebLink
 import org.ossreviewtoolkit.workbench.composables.toStringOrDash
 import org.ossreviewtoolkit.workbench.composables.tree.Tree
 import org.ossreviewtoolkit.workbench.composables.tree.TreeItem
+import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
 fun Dependencies(viewModel: DependenciesViewModel) {
@@ -100,7 +102,11 @@ fun Dependencies(viewModel: DependenciesViewModel) {
                 )
 
                 Row {
-                    Card(modifier = Modifier.weight(1f).padding(15.dp), elevation = 8.dp) {
+                    Card(
+                        modifier = Modifier.weight(1f).padding(15.dp),
+                        colors = CardDefaults.elevatedSurfaceColors(8.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    ) {
                         Row(
                             modifier = Modifier.padding(top = 15.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -118,7 +124,7 @@ fun Dependencies(viewModel: DependenciesViewModel) {
                                     when (item.node.value) {
                                         is DependencyTreeProject -> ProjectDetails(item.node.value)
                                         is DependencyTreeScope -> ScopeDetails(item.node.value)
-                                        is DependencyTreePackage -> PackageDetails(item.node.value)
+                                        is DependencyTreePackage -> PackageSidePanel(item.node.value)
                                         is DependencyTreeError -> ErrorDetails(item.node.value)
                                     }
                                 }
@@ -275,32 +281,32 @@ fun ProjectDetails(item: DependencyTreeProject) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(15.dp)) {
-            Text(text = "Project: ${item.project.id.toCoordinates()}", style = MaterialTheme.typography.h4)
+            Text(text = "Project: ${item.project.id.toCoordinates()}", style = MaterialTheme.typography.headlineMedium)
 
             Column(modifier = Modifier.verticalScroll(scrollState).padding(top = 15.dp)) {
                 CaptionedText("DEFINITION FILE", item.project.definitionFilePath)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 CaptionedText("LINKAGE", item.linkage.name)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 CopyrightSection(pkg, item.resolvedLicense)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 LicenseSection(pkg, item.resolvedLicense)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 ProjectProvenanceSection(item.project)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 IssuesSection(item.issues)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 // TODO: Add vulnerability section.
 
@@ -329,7 +335,7 @@ fun ScopeDetails(item: DependencyTreeScope) {
     Column(modifier = Modifier.padding(15.dp)) {
         Text(
             text = "${item.project.id.name} ${item.project.id.version} - ${item.scope.name} scope",
-            style = MaterialTheme.typography.h4
+            style = MaterialTheme.typography.headlineMedium
         )
 
         Text("This scope contains $dependencyCount dependencies.", modifier = Modifier.padding(top = 15.dp))
@@ -341,7 +347,7 @@ fun ErrorDetails(item: DependencyTreeError) {
     Column(modifier = Modifier.padding(15.dp)) {
         Text(
             text = "${item.id.name} ${item.id.version}",
-            style = MaterialTheme.typography.h4
+            style = MaterialTheme.typography.headlineMedium
         )
 
         Text(item.message, modifier = Modifier.padding(top = 15.dp))
@@ -349,41 +355,41 @@ fun ErrorDetails(item: DependencyTreeError) {
 }
 
 @Composable
-fun PackageDetails(item: DependencyTreePackage) {
+fun PackageSidePanel(item: DependencyTreePackage) {
     val scrollState = rememberScrollState()
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(15.dp)) {
-            Text(text = "${item.id.name} ${item.id.version}", style = MaterialTheme.typography.h4)
+            Text(text = "${item.id.name} ${item.id.version}", style = MaterialTheme.typography.headlineMedium)
 
             Column(modifier = Modifier.verticalScroll(scrollState).padding(top = 15.dp)) {
                 IdentifierSection(item.curatedPackage.metadata)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 CopyrightSection(item.curatedPackage.metadata, item.resolvedLicense)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 LicenseSection(item.curatedPackage.metadata, item.resolvedLicense)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 DescriptionSection(item.curatedPackage.metadata.description)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 PackageProvenanceSection(item.curatedPackage.metadata)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 CurationSection(item.uncuratedPackage, item.curatedPackage.curations)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 IssuesSection(item.issues)
 
-                Divider(modifier = Modifier.padding(vertical = 10.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
 
                 // TODO: Add vulnerability section.
 
@@ -405,7 +411,7 @@ fun PackageDetails(item: DependencyTreePackage) {
 
 @Composable
 @Preview
-private fun PackageDetailsPreview() {
+private fun PackageSidePanelPreview() {
     val pkg = CuratedPackage(
         metadata = Package(
             id = Identifier("Maven:com.example:package:1.0.0"),
@@ -449,7 +455,7 @@ private fun PackageDetailsPreview() {
     )
 
     Preview {
-        PackageDetails(
+        PackageSidePanel(
             DependencyTreePackage(
                 id = pkg.metadata.id,
                 uncuratedPackage = pkg.metadata,
@@ -474,8 +480,8 @@ fun IdentifierSection(pkg: Package) {
             CaptionedText("PURL", pkg.purl)
             CaptionedText("CPE", pkg.cpe.toStringOrDash())
             CaptionedColumn("PROPERTIES") {
-                Text("isMetadataOnly = ${pkg.isMetadataOnly}", style = MaterialTheme.typography.overline)
-                Text("isModified = ${pkg.isModified}", style = MaterialTheme.typography.overline)
+                Text("isMetadataOnly = ${pkg.isMetadataOnly}", style = MaterialTheme.typography.labelSmall)
+                Text("isModified = ${pkg.isModified}", style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -538,7 +544,7 @@ fun PackageProvenanceSection(pkg: Package) {
                 if (expanded && pkg.binaryArtifact.hash != Hash.NONE) {
                     Text(
                         text = "${pkg.binaryArtifact.hash.algorithm}: ${pkg.binaryArtifact.hash.value}",
-                        style = MaterialTheme.typography.overline,
+                        style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(start = 5.dp)
                     )
                 }
@@ -557,7 +563,7 @@ fun PackageProvenanceSection(pkg: Package) {
                     if (pkg.sourceArtifact.hash != Hash.NONE) {
                         Text(
                             text = "${pkg.sourceArtifact.hash.algorithm}: ${pkg.sourceArtifact.hash.value}",
-                            style = MaterialTheme.typography.overline,
+                            style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(start = 5.dp)
                         )
                     }
@@ -588,20 +594,20 @@ fun RepositoryColumn(vcs: VcsInfo, expanded: Boolean) {
             if (expanded) {
                 Text(
                     text = "Type: ${vcs.type}",
-                    style = MaterialTheme.typography.overline,
+                    style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 5.dp)
                 )
                 if (vcs.path.isNotBlank()) {
                     Text(
                         text = "Path: ${vcs.path}",
-                        style = MaterialTheme.typography.overline,
+                        style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(start = 5.dp)
                     )
                 }
                 if (vcs.revision.isNotBlank()) {
                     Text(
                         text = "Revision: ${vcs.revision}",
-                        style = MaterialTheme.typography.overline,
+                        style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(start = 5.dp)
                     )
                 }
@@ -629,9 +635,9 @@ fun CurationSection(uncuratedPackage: Package, curations: List<PackageCurationDa
             var base = uncuratedPackage.toCuratedPackage()
 
             curations.forEach { curation ->
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
 
-                ProvideTextStyle(MaterialTheme.typography.overline) {
+                ProvideTextStyle(MaterialTheme.typography.labelSmall) {
                     Text("Comment: ${curation.comment.toStringOrDash()}")
 
                     curation.purl?.let { purl ->

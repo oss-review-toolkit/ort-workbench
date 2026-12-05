@@ -12,16 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
-import androidx.compose.material.Card
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Switch
-import androidx.compose.material.Tab
-import androidx.compose.material.TabRow
-import androidx.compose.material.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,8 +43,11 @@ import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.WebLink
 import org.ossreviewtoolkit.workbench.model.WorkbenchTheme
 import org.ossreviewtoolkit.workbench.state.DialogState
-import org.ossreviewtoolkit.workbench.theme.Error
+import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 import org.ossreviewtoolkit.workbench.ui.WorkbenchController
+
+private const val DISABLED_ALPHA = 0.38f
+private const val UNSELECTED_TAB_ALPHA = 0.7f
 
 @Composable
 fun Settings(viewModel: SettingsViewModel) {
@@ -54,15 +57,26 @@ fun Settings(viewModel: SettingsViewModel) {
     Column {
         val scrollState = rememberScrollState()
 
-        TabRow(selectedTabIndex = tab.ordinal, backgroundColor = MaterialTheme.colors.primary) {
+        SecondaryTabRow(
+            selectedTabIndex = tab.ordinal,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            indicator = {
+                TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(tab.ordinal),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        ) {
             SettingsTab.entries.forEach {
                 Tab(
-                    text = { Text(it.title, style = MaterialTheme.typography.h5) },
+                    text = { Text(it.title, style = MaterialTheme.typography.headlineSmall) },
                     selected = it == tab,
                     onClick = {
                         viewModel.setTab(it)
                         scope.launch { scrollState.scrollTo(0) }
-                    }
+                    },
+                    unselectedContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = UNSELECTED_TAB_ALPHA)
                 )
             }
         }
@@ -139,70 +153,71 @@ enum class OptionState {
 
 @Composable
 fun OptionCard(config: OrtConfigFileInfo, state: OptionState, selector: @Composable ColumnScope.() -> Unit = {}) {
-    val alpha = if (state == OptionState.DISABLED) LocalContentAlpha.current / 2f else LocalContentAlpha.current
+    val contentColor = MaterialTheme.colorScheme.onSurface.let {
+        if (state == OptionState.DISABLED) it.copy(alpha = DISABLED_ALPHA) else it
+    }
 
-    CompositionLocalProvider(LocalContentAlpha provides alpha) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            elevation = 4.dp
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedSurfaceColors(4.dp, contentColor = contentColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(
-                            config.configFile.name,
-                            style = MaterialTheme.typography.subtitle1,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(config.configFile.description, style = MaterialTheme.typography.subtitle2)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        config.configFile.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(config.configFile.description, style = MaterialTheme.typography.titleSmall)
 
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (config.fileInfo.exists) {
-                                when (config.fileInfo.type) {
-                                    FileType.FILE -> EditFileLink("Open in editor", config.fileInfo.file)
-                                    FileType.DIRECTORY -> BrowseDirectoryLink("Browse directory", config.fileInfo.file)
-                                }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (config.fileInfo.exists) {
+                            when (config.fileInfo.type) {
+                                FileType.FILE -> EditFileLink("Open in editor", config.fileInfo.file)
+                                FileType.DIRECTORY -> BrowseDirectoryLink("Browse directory", config.fileInfo.file)
                             }
-
-                            WebLink("Documentation", config.configFile.documentationUrl)
-
-                            if (config.configFile.exampleUrl != null) {
-                                WebLink("Show example", config.configFile.exampleUrl)
-                            }
-
-                            // TODO: Add option to import the example file into the local config directory.
                         }
-                    }
 
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        WebLink("Documentation", config.configFile.documentationUrl)
+
+                        if (config.configFile.exampleUrl != null) {
+                            WebLink("Show example", config.configFile.exampleUrl)
+                        }
+
+                        // TODO: Add option to import the example file into the local config directory.
+                    }
+                }
+
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        config.fileInfo.file.path,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    config.fileInfo.errorMessage?.let { error ->
                         Text(
-                            config.fileInfo.file.path,
-                            style = MaterialTheme.typography.subtitle2,
-                            fontWeight = FontWeight.Bold
+                            error,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error
                         )
-
-                        config.fileInfo.errorMessage?.let { error ->
-                            Text(
-                                error,
-                                style = MaterialTheme.typography.subtitle2,
-                                fontWeight = FontWeight.Bold,
-                                color = Error
-                            )
-                        }
                     }
+                }
 
-                    Column {
-                        selector()
-                    }
+                Column {
+                    selector()
                 }
             }
         }
@@ -225,10 +240,11 @@ private fun WorkbenchSettings(viewModel: SettingsViewModel) {
     Column(modifier = Modifier.padding(vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            elevation = 4.dp
+            colors = CardDefaults.elevatedSurfaceColors(4.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
             Column(modifier = Modifier.padding(15.dp)) {
-                Text("Theme", style = MaterialTheme.typography.h5)
+                Text("Theme", style = MaterialTheme.typography.headlineSmall)
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Use system theme", modifier = Modifier.weight(1f))

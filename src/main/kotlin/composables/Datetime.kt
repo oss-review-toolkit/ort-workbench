@@ -1,6 +1,6 @@
 package org.ossreviewtoolkit.workbench.composables
 
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 

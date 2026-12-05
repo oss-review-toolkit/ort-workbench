@@ -4,30 +4,32 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Divider
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LocalContentColor
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
@@ -38,11 +40,14 @@ import androidx.compose.ui.zIndex
 
 import org.jetbrains.compose.resources.imageResource
 
-import org.ossreviewtoolkit.workbench.composables.conditional
 import org.ossreviewtoolkit.workbench.model.OrtModelInfo
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.Res
 import org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.ort_white
 
+// The elevation of menus in Material 2, which lightens them in the dark theme.
+private val MENU_ELEVATION = 8.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBar(
     selectedOrtModel: OrtModelInfo?,
@@ -51,24 +56,32 @@ fun TopBar(
     onSelectModel: (OrtModelInfo) -> Unit,
     onCloseModel: (OrtModelInfo) -> Unit
 ) {
-    TopAppBar(modifier = Modifier.zIndex(zIndex = 5f), backgroundColor = MaterialTheme.colors.primaryVariant) {
-        Image(
-            imageResource(Res.drawable.ort_white),
-            contentDescription = "OSS Review Toolkit",
-            contentScale = ContentScale.FillHeight,
-            modifier = Modifier.padding(vertical = 10.dp).width(200.dp)
+    TopAppBar(
+        title = {
+            Image(
+                imageResource(Res.drawable.ort_white),
+                contentDescription = "OSS Review Toolkit",
+                contentScale = ContentScale.FillHeight,
+                modifier = Modifier.height(56.dp).padding(vertical = 10.dp).width(200.dp)
+            )
+        },
+        modifier = Modifier.zIndex(zIndex = 5f),
+        actions = {
+            OrtModelSelector(
+                selectedOrtModel,
+                ortModelInfos,
+                onLoadFile = onLoadFile,
+                onSelectModel = onSelectModel,
+                onCloseModel = onCloseModel
+            )
+        },
+        expandedHeight = 56.dp,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
-
-        Box(modifier = Modifier.weight(1f))
-
-        OrtModelSelector(
-            selectedOrtModel,
-            ortModelInfos,
-            onLoadFile = onLoadFile,
-            onSelectModel = onSelectModel,
-            onCloseModel = onCloseModel
-        )
-    }
+    )
 }
 
 @Composable
@@ -82,46 +95,59 @@ fun OrtModelSelector(
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     Box {
-        TextButton(onClick = { expanded = !expanded }) {
-            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colors.onPrimary) {
-                Text(selectedOrtModel?.name ?: "")
+        TextButton(
+            onClick = { expanded = !expanded },
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
+        ) {
+            Text(selectedOrtModel?.name ?: "")
 
-                val image = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore
-                Icon(image, if (expanded) "expand" else "collapse")
-            }
+            val image = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore
+            Icon(image, if (expanded) "expand" else "collapse")
         }
 
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.width(600.dp)) {
-            DropdownMenuItem(onClick = {
-                expanded = false
-                onLoadFile()
-            }) {
-                Text("Open ORT result file")
-            }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.width(600.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(MENU_ELEVATION),
+            shadowElevation = MENU_ELEVATION
+        ) {
+            DropdownMenuItem(
+                text = { Text("Open ORT result file", style = MaterialTheme.typography.titleMedium) },
+                onClick = {
+                    expanded = false
+                    onLoadFile()
+                }
+            )
+
+            val selectedBackground = MaterialTheme.colorScheme.background
 
             ortModelInfos.forEach { modelInfo ->
-                Divider()
+                HorizontalDivider()
+
+                val projects = modelInfo.projectsByPackageManager.entries.joinToString { "${it.value} ${it.key}" }
 
                 DropdownMenuItem(
+                    text = {
+                        ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                            Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                                Text(modelInfo.name, fontWeight = FontWeight.Bold, overflow = TextOverflow.Ellipsis)
+
+                                Text(modelInfo.filePath, overflow = TextOverflow.Ellipsis)
+
+                                Text("Projects: $projects", fontStyle = FontStyle.Italic)
+                            }
+                        }
+                    },
                     onClick = {
                         expanded = false
                         onSelectModel(modelInfo)
                     },
-                    modifier = Modifier.fillMaxWidth()
-                        .conditional(modelInfo == selectedOrtModel) { background(MaterialTheme.colors.background) }
-                ) {
-                    val projects = modelInfo.projectsByPackageManager.entries.joinToString { "${it.value} ${it.key}" }
-
-                    Row(modifier = Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(modelInfo.name, fontWeight = FontWeight.Bold, overflow = TextOverflow.Ellipsis)
-
-                            Text(modelInfo.filePath, overflow = TextOverflow.Ellipsis)
-
-                            Text("Projects: $projects", fontStyle = FontStyle.Italic)
-                        }
-
-                        IconButton(onClick = { onCloseModel(modelInfo) }) {
+                    modifier = Modifier.fillMaxWidth().then(
+                        if (modelInfo == selectedOrtModel) Modifier.background(selectedBackground) else Modifier
+                    ),
+                    trailingIcon = {
+                        IconButton(onClick = { onCloseModel(modelInfo) }, modifier = Modifier.size(16.dp)) {
                             Icon(
                                 Icons.Default.Close,
                                 contentDescription = "close",
@@ -129,7 +155,7 @@ fun OrtModelSelector(
                             )
                         }
                     }
-                }
+                )
             }
         }
     }

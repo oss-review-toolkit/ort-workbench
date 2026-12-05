@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Card
-import androidx.compose.material.Divider
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.SeverityIcon
 import org.ossreviewtoolkit.workbench.model.ResolutionStatus
 import org.ossreviewtoolkit.workbench.model.ResolvedRuleViolation
+import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
 @Preview
@@ -75,7 +77,11 @@ fun Violations(viewModel: ViolationsViewModel) {
 
 @Composable
 fun ViolationCard(violation: ResolvedRuleViolation) {
-    Card(modifier = Modifier.fillMaxWidth(), elevation = 8.dp) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedSurfaceColors(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 SeverityIcon(violation.severity, resolved = violation.resolutions.isNotEmpty())
@@ -86,12 +92,12 @@ fun ViolationCard(violation: ResolvedRuleViolation) {
                 Text("Sources: ${violation.licenseSources.joinToString { it.name }}")
             }
 
-            if (violation.resolutions.isNotEmpty()) Divider()
+            if (violation.resolutions.isNotEmpty()) HorizontalDivider()
 
             violation.resolutions.forEach { resolution ->
                 Text("Resolved: ${resolution.reason}", fontWeight = FontWeight.Bold)
                 ExpandableText(resolution.comment)
-                Divider()
+                HorizontalDivider()
             }
 
             if (violation.message.isNotBlank()) ExpandableText(violation.message)

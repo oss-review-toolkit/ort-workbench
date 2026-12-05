@@ -14,10 +14,13 @@ val DarkGray = Color(color = 0xFF121212)
 val Gray = Color(color = 0XFF202020)
 val LightGray = Color(color = 0xFF828282)
 val VeryLightGray = Color(color = 0xFFF2F2F2)
+val MediumGray = Color(color = 0xFF424242)
+val SilverGray = Color(color = 0xFFC1C1C1)
+val PaleGray = Color(color = 0xFFE0E0E0)
+val CharcoalGray = Color(color = 0xFF2E2E2E)
 
 val Red = Color(color = 0xFFB00020)
 val Yellow = Color(color = 0xFFFAD400)
 
 val Hint = Blue
 val Warning = Yellow
-val Error = Red
