@@ -16,16 +16,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Tab
-import androidx.compose.material.TabRow
-import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,6 +49,10 @@ import org.ossreviewtoolkit.model.licenses.ResolvedLicenseInfo
 import org.ossreviewtoolkit.workbench.composables.ScreenAppBar
 import org.ossreviewtoolkit.workbench.composables.WebLink
 import org.ossreviewtoolkit.workbench.composables.toStringOrDash
+import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
+import org.ossreviewtoolkit.workbench.theme.isLight
+
+private const val UNSELECTED_TAB_ALPHA = 0.7f
 
 private const val TAB_METADATA = 0
 private const val TAB_SCAN_RESULTS = 1
@@ -61,9 +68,9 @@ fun PackageDetails(viewModel: PackageDetailsViewModel, onBack: () -> Unit) {
 
     Column {
         ScreenAppBar(
-            title = { Text(state.packageInfo.id.toCoordinates(), style = MaterialTheme.typography.h3) },
+            title = { Text(state.packageInfo.id.toCoordinates(), style = MaterialTheme.typography.displaySmall) },
             navigationIcon = {
-                IconButton(onClick = onBack) {
+                IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
                     Icon(
                         Icons.AutoMirrored.Default.ArrowBack,
                         contentDescription = "Back",
@@ -75,17 +82,35 @@ fun PackageDetails(viewModel: PackageDetailsViewModel, onBack: () -> Unit) {
 
         var tabIndex by remember { mutableStateOf(TAB_METADATA) }
 
-        TabRow(selectedTabIndex = tabIndex) {
+        // Like the Material 2 tab row, use the primary color in the light and the surface color in the dark theme.
+        val colorScheme = MaterialTheme.colorScheme
+        val containerColor = if (colorScheme.isLight()) colorScheme.primary else colorScheme.surface
+        val contentColor = contentColorFor(containerColor)
+        val unselectedContentColor = contentColor.copy(alpha = UNSELECTED_TAB_ALPHA)
+
+        SecondaryTabRow(
+            selectedTabIndex = tabIndex,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            indicator = {
+                TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(tabIndex),
+                    color = contentColor
+                )
+            }
+        ) {
             Tab(
                 text = { Text("Metadata") },
                 selected = tabIndex == TAB_METADATA,
-                onClick = { tabIndex = TAB_METADATA }
+                onClick = { tabIndex = TAB_METADATA },
+                unselectedContentColor = unselectedContentColor
             )
 
             Tab(
                 text = { Text("Scan Results") },
                 selected = tabIndex == TAB_SCAN_RESULTS,
-                onClick = { tabIndex = TAB_SCAN_RESULTS }
+                onClick = { tabIndex = TAB_SCAN_RESULTS },
+                unselectedContentColor = unselectedContentColor
             )
         }
 
@@ -140,13 +165,17 @@ private fun PackageMetadata(packageInfo: PackageInfo) {
 
 @Composable
 private fun PackageDetailsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = Modifier.width(800.dp), elevation = 8.dp) {
+    Card(
+        modifier = Modifier.width(800.dp),
+        colors = CardDefaults.elevatedSurfaceColors(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
         Column(modifier = Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.padding(horizontal = 10.dp)) {
-                Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.h5)
+                Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
             }
 
-            Divider()
+            HorizontalDivider()
 
             Column(modifier = Modifier.padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 content()
