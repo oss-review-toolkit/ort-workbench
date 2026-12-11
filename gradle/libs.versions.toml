@@ -3,7 +3,7 @@ detektPlugin = "2.0.0-alpha.8"
 composePlugin = "1.13.0"
 kotlinPlugin = "2.5.0"
 
-dataTableMaterial = "0.8.1"
+dataTableMaterial = "0.11.4"
 fileKit = "0.17.1"
 jackson = "2.23.0"
 kotest = "6.2.7"
