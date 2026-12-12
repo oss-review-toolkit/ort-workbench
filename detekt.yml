@@ -1,3 +1,7 @@
+# Configuration of detekt rule sets, see https://detekt.dev/docs/intro.
+# This file only lists the differences to the default configuration at
+# https://github.com/detekt/detekt/blob/main/detekt-core/src/main/resources/default-detekt-config.yml.
+
 complexity:
   CyclomaticComplexMethod:
     allowedComplexity: 20
