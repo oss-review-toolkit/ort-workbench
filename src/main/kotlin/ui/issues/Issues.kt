@@ -93,6 +93,8 @@ fun IssueCard(issue: ResolvedIssue) {
                 Text("Source: ${issue.source}")
             }
 
+            issue.affectedPath?.let { Text("Path: $it") }
+
             if (issue.resolutions.isNotEmpty()) HorizontalDivider()
 
             issue.resolutions.forEach { resolution ->
@@ -119,7 +121,8 @@ private fun IssueCardPreview() {
         timestamp = Instant.now(),
         source = "Maven",
         message = "Some long error message. ".repeat(20),
-        severity = Severity.WARNING
+        severity = Severity.WARNING,
+        affectedPath = "path/to/pom.xml"
     )
 
     Preview {

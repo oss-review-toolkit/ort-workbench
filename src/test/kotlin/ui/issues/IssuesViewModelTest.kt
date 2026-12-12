@@ -17,8 +17,8 @@ class IssuesViewModelTest : WordSpec({
 
             val state = viewModel.awaitFilterOptions()
 
-            state.issues.map { it.id to it.message } should containExactly(
-                libBId to "Could not resolve the POM of lib-b."
+            state.issues.map { Triple(it.id, it.message, it.affectedPath) } should containExactly(
+                Triple(libBId, "Could not resolve the POM of lib-b.", "lib-b/pom.xml")
             )
             state.filter.identifier.options should containExactly(libBId)
         }
