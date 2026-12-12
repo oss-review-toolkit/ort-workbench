@@ -84,8 +84,18 @@ fun Settings(viewModel: SettingsViewModel) {
         Box {
             Column(modifier = Modifier.padding(horizontal = 20.dp).verticalScroll(scrollState)) {
                 when (tab) {
-                    SettingsTab.CONFIG_FILES -> ConfigFilesSettings(viewModel)
-                    SettingsTab.WORKBENCH -> WorkbenchSettings(viewModel)
+                    SettingsTab.CONFIG_FILES -> {
+                        val ortConfigDir by viewModel.ortConfigDir.collectAsState()
+                        val ortConfigFiles by viewModel.ortConfigFiles.collectAsState()
+
+                        ConfigFilesSettings(ortConfigDir, ortConfigFiles, onSelectConfigDir = viewModel::setConfigDir)
+                    }
+
+                    SettingsTab.WORKBENCH -> {
+                        val theme by viewModel.theme.collectAsState()
+
+                        WorkbenchSettings(theme, onThemeChange = viewModel::setTheme)
+                    }
                 }
             }
 
@@ -98,10 +108,11 @@ fun Settings(viewModel: SettingsViewModel) {
 }
 
 @Composable
-fun ConfigFilesSettings(viewModel: SettingsViewModel) {
-    val ortConfigDir by viewModel.ortConfigDir.collectAsState()
-    val ortConfigFiles by viewModel.ortConfigFiles.collectAsState()
-
+fun ConfigFilesSettings(
+    ortConfigDir: OrtConfigFileInfo,
+    ortConfigFiles: List<OrtConfigFileInfo>,
+    onSelectConfigDir: suspend (Path) -> Unit
+) {
     Column(modifier = Modifier.padding(vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         val configDirState = when (ortConfigDir.fileInfo.exists) {
             true -> OptionState.SUCCESS
@@ -117,7 +128,7 @@ fun ConfigFilesSettings(viewModel: SettingsViewModel) {
                     scope.launch {
                         val path = selectDirectoryDialogState.awaitResult()
                         if (path != null) {
-                            viewModel.setConfigDir(path)
+                            onSelectConfigDir(path)
                         }
                     }
                 }
@@ -228,14 +239,14 @@ fun OptionCard(config: OrtConfigFileInfo, state: OptionState, selector: @Composa
 @Preview
 private fun ConfigFilesSettingsPreview() {
     Preview {
-        ConfigFilesSettings(SettingsViewModel(WorkbenchController()))
+        val viewModel = SettingsViewModel(WorkbenchController())
+        ConfigFilesSettings(viewModel.ortConfigDir.value, viewModel.ortConfigFiles.value, onSelectConfigDir = {})
     }
 }
 
 @Composable
-private fun WorkbenchSettings(viewModel: SettingsViewModel) {
+private fun WorkbenchSettings(theme: WorkbenchTheme, onThemeChange: suspend (WorkbenchTheme) -> Unit) {
     val scope = rememberCoroutineScope()
-    val theme by viewModel.theme.collectAsState()
 
     Column(modifier = Modifier.padding(vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Card(
@@ -253,7 +264,7 @@ private fun WorkbenchSettings(viewModel: SettingsViewModel) {
                         checked = theme == WorkbenchTheme.AUTO,
                         onCheckedChange = { enabled ->
                             scope.launch {
-                                viewModel.setTheme(if (enabled) WorkbenchTheme.AUTO else WorkbenchTheme.LIGHT)
+                                onThemeChange(if (enabled) WorkbenchTheme.AUTO else WorkbenchTheme.LIGHT)
                             }
                         }
                     )
@@ -267,7 +278,7 @@ private fun WorkbenchSettings(viewModel: SettingsViewModel) {
                         checked = theme == WorkbenchTheme.DARK,
                         onCheckedChange = { enabled ->
                             scope.launch {
-                                viewModel.setTheme(if (enabled) WorkbenchTheme.DARK else WorkbenchTheme.LIGHT)
+                                onThemeChange(if (enabled) WorkbenchTheme.DARK else WorkbenchTheme.LIGHT)
                             }
                         }
                     )
