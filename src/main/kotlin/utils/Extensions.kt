@@ -1,8 +1,6 @@
 package org.ossreviewtoolkit.workbench.utils
 
-/**
- * Return the value corresponding to the given [key] or `0` if the key is not present.
- */
+/** Return the value corresponding to the given [key] or `0` if the key is not present. */
 fun <K> Map<K, Int>.getOrZero(key: K) = getOrDefault(key, 0)
 
 /**

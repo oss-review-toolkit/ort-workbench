@@ -101,7 +101,5 @@ fun OrtWorkbenchTheme(theme: WorkbenchTheme, content: @Composable () -> Unit) {
     }
 }
 
-/**
- * Return whether this is a light color scheme, judged by the luminance of its background color.
- */
+/** Return whether this is a light color scheme, judged by the luminance of its background color. */
 fun ColorScheme.isLight() = background.luminance() > LIGHT_LUMINANCE_THRESHOLD
