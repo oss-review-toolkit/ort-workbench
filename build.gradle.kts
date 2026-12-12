@@ -45,6 +45,7 @@ dependencies {
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.composeUiTest)
 
+    detektPlugins(libs.composeRulesDetekt)
     detektPlugins(libs.detektFormatting)
     detektPlugins(ortLibs.detektRules)
 }

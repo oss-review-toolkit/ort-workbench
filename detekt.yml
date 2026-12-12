@@ -88,6 +88,11 @@ style:
       - 'androidx.compose.material.icons.filled.*'
       - 'org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.*'
 
+Compose:
+  # Most composables are screens or parts of screens that are only used once, which do not need a modifier parameter.
+  ModifierMissing:
+    active: false
+
 ORT:
   OrtEmptyLineAfterBlock:
     active: true
