@@ -7,6 +7,7 @@ import io.kotest.core.spec.style.WordSpec
 import io.kotest.engine.spec.tempfile
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactly
+import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
@@ -15,7 +16,9 @@ import java.io.File
 
 import kotlin.time.Duration.Companion.seconds
 
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
 import org.ossreviewtoolkit.workbench.awaitLoadedInfo
@@ -118,6 +121,30 @@ class WorkbenchControllerTest : WordSpec({
 
             secondRequest.isCompleted shouldBe true
             withTimeout(30.seconds) { firstRequest.join() }
+        }
+    }
+
+    "openOrtResult()" should {
+        "select the open result if the file is opened again" {
+            val controller = WorkbenchController()
+            val (firstOrtModel, _) = controller.openTwoResults(tempResultFile())
+
+            controller.openOrtResult(testResultFile)
+
+            controller.ortModels.value should haveSize(2)
+            controller.ortModel.value shouldBe firstOrtModel
+        }
+
+        "open a file only once if it is opened again while it is loading" {
+            val controller = WorkbenchController()
+
+            coroutineScope {
+                launch { controller.openOrtResult(testResultFile) }
+                launch { controller.openOrtResult(testResultFile) }
+            }
+
+            controller.ortModels.value should haveSize(1)
+            controller.ortModel.value shouldBe controller.ortModels.value.single()
         }
     }
 
