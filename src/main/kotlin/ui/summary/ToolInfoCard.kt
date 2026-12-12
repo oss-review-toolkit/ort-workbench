@@ -95,7 +95,7 @@ fun ToolInfoCard(
                         |``` yaml
                         |${info.serializedConfig}
                         |```
-                    """.trimMargin()
+                        """.trimMargin()
                     }
 
                     Box(

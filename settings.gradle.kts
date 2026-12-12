@@ -28,8 +28,8 @@ dependencyResolutionManagement {
     }
 
     versionCatalogs {
-       create("ortLibs") {
-           from("org.ossreviewtoolkit:version-catalog:100.0.0")
-       }
+        create("ortLibs") {
+            from("org.ossreviewtoolkit:version-catalog:100.0.0")
+        }
     }
 }

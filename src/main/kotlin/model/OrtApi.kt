@@ -153,8 +153,8 @@ class OrtApi(
 
     fun getResolvedIssues(): List<ResolvedIssue> =
         result.analyzer?.result?.getAllIssues().orEmpty().toIssues(Tool.ANALYZER, resolutionProvider) +
-                result.advisor?.getIssues().orEmpty().toIssues(Tool.ADVISOR, resolutionProvider) +
-                result.scanner?.getAllIssues().orEmpty().toIssues(Tool.SCANNER, resolutionProvider)
+            result.advisor?.getIssues().orEmpty().toIssues(Tool.ADVISOR, resolutionProvider) +
+            result.scanner?.getAllIssues().orEmpty().toIssues(Tool.SCANNER, resolutionProvider)
 
     fun getResolvedLicense(id: Identifier): ResolvedLicenseInfo = licenseInfoResolver.resolveLicenseInfo(id)
 
