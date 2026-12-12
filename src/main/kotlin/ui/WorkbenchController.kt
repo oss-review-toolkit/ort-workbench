@@ -139,9 +139,14 @@ class WorkbenchController {
                 update = previousOrtModel?.takeIf { it in _ortModels.value } ?: _ortModels.value.lastOrNull()
             )
 
-            navigations.remove(newOrtModel)?.close()
-            newOrtModel.close()
+            release(newOrtModel)
         }
+    }
+
+    /** Release the resources of the [ortModel], which must not be in the [ortModels] anymore. */
+    private fun release(ortModel: OrtModel) {
+        navigations.remove(ortModel)?.close()
+        ortModel.close()
     }
 
     /** Return the navigation of the [ortModel], or null if it was closed. */
@@ -193,8 +198,7 @@ class WorkbenchController {
         val closedOrtModel = ortModels.value.find { it.info.value == ortModelInfo } ?: return
 
         _ortModels.update { it - closedOrtModel }
-        navigations.remove(closedOrtModel)?.close()
-        closedOrtModel.close()
+        release(closedOrtModel)
 
         // Only change the selection if the closed model is still selected.
         _ortModel.compareAndSet(expect = closedOrtModel, update = _ortModels.value.firstOrNull())
