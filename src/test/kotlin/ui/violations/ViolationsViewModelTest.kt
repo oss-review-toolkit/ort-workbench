@@ -32,6 +32,7 @@ class ViolationsViewModelTest : WordSpec({
             val state = viewModel.state.awaitValueOfType<ViolationsState.Success> {
                 it.filter.rule.selectedItem == "VULNERABILITY"
             }
+
             state.violations.map { it.rule } should containExactly("VULNERABILITY")
         }
     }

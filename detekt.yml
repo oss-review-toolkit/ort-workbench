@@ -79,6 +79,8 @@ style:
       - 'org.ossreviewtoolkit.workbench.ort_workbench.generated.resources.*'
 
 ORT:
+  OrtEmptyLineAfterBlock:
+    active: true
   OrtImportOrder:
     active: true
   OrtPackageNaming:
