@@ -33,6 +33,16 @@ class IssuesViewModelTest : WordSpec({
             state.issues should beEmpty()
         }
 
+        "contain the issues with an affected path that matches the text filter" {
+            val viewModel = IssuesViewModel(createTestOrtModel())
+            viewModel.awaitFilterOptions()
+
+            viewModel.updateTextFilter("lib-b/pom")
+
+            val state = viewModel.state.awaitValueOfType<IssuesState.Success> { it.filter.text == "lib-b/pom" }
+            state.issues.map { it.id } should containExactly(libBId)
+        }
+
         "be updated when the ORT API changes" {
             val ortModel = createTestOrtModel()
             val viewModel = IssuesViewModel(ortModel)
