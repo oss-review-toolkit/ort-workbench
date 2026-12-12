@@ -154,7 +154,7 @@ private fun <VALUE> DefaultItemContent(item: TreeItem<VALUE>, isSelected: Boolea
 
 @Composable
 @Preview
-fun TreePreview() {
+private fun TreePreview() {
     val roots = listOf(
         TreeNode(
             value = "Root",
