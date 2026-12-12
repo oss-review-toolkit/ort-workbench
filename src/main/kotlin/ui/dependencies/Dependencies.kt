@@ -636,9 +636,12 @@ fun CurationSection(uncuratedPackage: Package, curations: List<PackageCurationDa
             modifier = Modifier.padding(top = 5.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            var base = uncuratedPackage.toCuratedPackage()
+            // The packages before each curation is applied.
+            val bases = remember(uncuratedPackage, curations) {
+                curations.runningFold(uncuratedPackage.toCuratedPackage()) { base, curation -> curation.apply(base) }
+            }
 
-            curations.forEach { curation ->
+            curations.zip(bases).forEach { (curation, base) ->
                 HorizontalDivider(thickness = 0.5.dp)
 
                 ProvideTextStyle(MaterialTheme.typography.labelSmall) {
@@ -688,8 +691,6 @@ fun CurationSection(uncuratedPackage: Package, curations: List<PackageCurationDa
                         Text("Declared license mapping: ${curation.declaredLicenseMapping}")
                     }
                 }
-
-                base = curation.apply(base)
             }
         }
     }
