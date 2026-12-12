@@ -182,7 +182,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
 
         Row {
             Menu(
-                navigation.currentRoute.menuItem,
+                currentItem = { navigation.currentRoute.menuItem },
                 useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
                 onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
                 onSelectMenuItem = navigation::navigate
