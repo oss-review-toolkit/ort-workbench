@@ -55,6 +55,7 @@ fun Issues(viewModel: IssuesViewModel) {
                     ListScreenList(
                         items = state.issues,
                         itemsEmptyText = "No issues found.",
+                        key = { it },
                         item = { IssueCard(it) }
                     )
                 },

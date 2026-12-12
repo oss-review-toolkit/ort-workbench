@@ -53,6 +53,7 @@ fun Vulnerabilities(viewModel: VulnerabilitiesViewModel) {
                     ListScreenList(
                         items = state.vulnerabilities,
                         itemsEmptyText = "No vulnerabilities found.",
+                        key = { it },
                         item = { VulnerabilityCard(it) }
                     )
                 },

@@ -55,6 +55,7 @@ fun Violations(viewModel: ViolationsViewModel) {
                     ListScreenList(
                         items = state.violations,
                         itemsEmptyText = "No violations found.",
+                        key = { it },
                         item = { ViolationCard(it) }
                     )
                 },

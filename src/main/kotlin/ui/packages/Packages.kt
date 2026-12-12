@@ -54,6 +54,7 @@ fun Packages(viewModel: PackagesViewModel, onSelectPackage: (Identifier) -> Unit
                     ListScreenList(
                         items = state.packages,
                         itemsEmptyText = "No packages found.",
+                        key = { it.curatedPackage.metadata.id },
                         item = { pkg ->
                             PackageCard(pkg, onSelectPackage = { onSelectPackage(pkg.curatedPackage.metadata.id) })
                         }
