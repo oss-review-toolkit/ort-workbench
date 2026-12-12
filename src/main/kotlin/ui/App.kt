@@ -45,7 +45,6 @@ import androidx.navigation3.ui.NavDisplay
 import java.awt.datatransfer.DataFlavor
 import java.io.File
 
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 import org.jetbrains.compose.resources.imageResource
@@ -167,8 +166,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val navigation = controller.getNavigation(ortModel) ?: return
 
     Column {
-        val ortModels by controller.ortModels.collectAsState()
-        val ortModelInfos by combine(ortModels.map { it.info }) { it.filterNotNull() }.collectAsState(emptyList())
+        val ortModelInfos by controller.ortModelInfos.collectAsState()
         val selectedOrtModelInfo by ortModel.info.collectAsState()
         val useOnlyResolvedConfiguration by ortModel.useOnlyResolvedConfiguration.collectAsState()
 
