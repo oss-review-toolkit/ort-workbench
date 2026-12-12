@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.composeFoundation)
     implementation(libs.composeMaterial3)
     implementation(libs.composeUi)
+    implementation(libs.composeUiToolingPreview)
     implementation(libs.dataTableMaterial3)
     implementation(libs.jacksonModuleKotlin)
     implementation(libs.kotlinxCoroutinesSwing)
