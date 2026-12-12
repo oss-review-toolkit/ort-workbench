@@ -51,7 +51,9 @@ class WorkbenchController {
     }
 
     private val scope = CoroutineScope(Dispatchers.Default)
-    private val mutex = Mutex()
+
+    /** Serializes the updates of the settings file. */
+    private val settingsMutex = Mutex()
 
     private val settingsFile =
         ortDataDirectory.resolve(ORT_WORKBENCH_CONFIG_DIRNAME).resolve(ORT_WORKBENCH_CONFIG_FILENAME)
@@ -149,7 +151,7 @@ class WorkbenchController {
     }
 
     suspend fun updateSettings(settings: WorkbenchSettings) {
-        mutex.withLock {
+        settingsMutex.withLock {
             withContext(Dispatchers.IO + NonCancellable) {
                 _settings.value = settings
                 saveSettings(settings)
