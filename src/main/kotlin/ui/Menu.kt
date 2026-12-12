@@ -34,10 +34,13 @@ import org.ossreviewtoolkit.utils.ort.ORT_VERSION
 import org.ossreviewtoolkit.workbench.composables.Preview
 import org.ossreviewtoolkit.workbench.composables.Tooltip
 
+/**
+ * The main menu. The [currentItem] is only read inside of the menu, so that a change of it only recomposes the menu.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Menu(
-    currentItem: MenuItem?,
+    currentItem: () -> MenuItem?,
     useOnlyResolvedConfiguration: Boolean,
     onSwitchUseOnlyResolvedConfiguration: () -> Unit,
     onSelectMenuItem: (MenuItem) -> Unit
@@ -47,12 +50,14 @@ fun Menu(
         tonalElevation = 8.dp,
         shadowElevation = 8.dp
     ) {
+        val currentMenuItem = currentItem()
+
         Column(
             modifier = Modifier.padding(vertical = 20.dp)
         ) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                 MenuItem.entries.filter { it != MenuItem.SETTINGS }.forEach { item ->
-                    MenuRow(item, currentItem) { onSelectMenuItem(item) }
+                    MenuRow(item, currentMenuItem) { onSelectMenuItem(item) }
                 }
 
                 Box(modifier = Modifier.weight(1f))
@@ -96,7 +101,7 @@ fun Menu(
 
                 HorizontalDivider()
 
-                MenuRow(MenuItem.SETTINGS, currentItem) { onSelectMenuItem(MenuItem.SETTINGS) }
+                MenuRow(MenuItem.SETTINGS, currentMenuItem) { onSelectMenuItem(MenuItem.SETTINGS) }
 
                 HorizontalDivider()
 
@@ -138,6 +143,6 @@ fun MenuRow(item: MenuItem, currentItem: MenuItem?, onSelect: () -> Unit) {
 @Preview
 private fun MenuPreview() {
     Preview {
-        Menu(currentItem = MenuItem.SUMMARY, true, {}, {})
+        Menu(currentItem = { MenuItem.SUMMARY }, true, {}, {})
     }
 }
