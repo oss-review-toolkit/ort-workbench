@@ -83,6 +83,9 @@ class WorkbenchController {
 
     private val navigations = ConcurrentHashMap<OrtModel, ResultNavigation>()
 
+    /** The absolute paths of the result files of the [ortModels], known before the results are loaded. */
+    private val ortResultFilePaths = ConcurrentHashMap<OrtModel, String>()
+
     val openResultDialog = DialogState<Path?>()
 
     init {
@@ -110,21 +113,30 @@ class WorkbenchController {
     }
 
     suspend fun openOrtResult(file: File) {
-        val matchingModel = ortModels.value.find { it.info.value?.filePath == file.absolutePath }
+        val filePath = file.absolutePath
+        val previousOrtModel = ortModel.value
+        val newOrtModel = OrtModel(settings)
+        ortResultFilePaths[newOrtModel] = filePath
+        navigations[newOrtModel] = ResultNavigation()
 
-        if (matchingModel != null) {
-            // If the file was already loaded do not load it again but switch the selected model.
-            _ortModel.value = matchingModel
+        // Check for the file and add the new model in one atomic update, so that the file is only opened once, also if
+        // it is opened again while it is still loading. Find the matching model in the same update, as it could be
+        // closed before a later lookup.
+        var matchingModel: OrtModel? = null
+
+        _ortModels.update { ortModels ->
+            matchingModel = ortModels.find { ortResultFilePaths[it] == filePath }
+            if (matchingModel == null) ortModels + newOrtModel else ortModels
+        }
+
+        matchingModel?.let {
+            // If the file is already open, do not load it again but switch the selected model.
+            release(newOrtModel)
+            _ortModel.value = it
             return
         }
 
         _error.value = null
-
-        val previousOrtModel = ortModel.value
-        val newOrtModel = OrtModel(settings)
-        navigations[newOrtModel] = ResultNavigation()
-
-        _ortModels.update { it + newOrtModel }
         _ortModel.value = newOrtModel
 
         if (!newOrtModel.loadOrtResult(file)) {
@@ -145,6 +157,7 @@ class WorkbenchController {
 
     /** Release the resources of the [ortModel], which must not be in the [ortModels] anymore. */
     private fun release(ortModel: OrtModel) {
+        ortResultFilePaths.remove(ortModel)
         navigations.remove(ortModel)?.close()
         ortModel.close()
     }
