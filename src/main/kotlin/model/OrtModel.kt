@@ -128,24 +128,25 @@ class OrtModel(val settings: StateFlow<WorkbenchSettings>) {
      * Load the ORT result from [file]. Return true on success, or false on failure, in which case [error] contains the
      * reason.
      */
-    suspend fun loadOrtResult(file: File): Boolean = mutex.withLock {
-        withContext(Dispatchers.IO + NonCancellable) {
-            _ortResultFile.value = file
-            _error.value = null
-            _state.value = OrtApiState.LOADING_RESULT
+    suspend fun loadOrtResult(file: File): Boolean =
+        mutex.withLock {
+            withContext(Dispatchers.IO + NonCancellable) {
+                _ortResultFile.value = file
+                _error.value = null
+                _state.value = OrtApiState.LOADING_RESULT
 
-            // Reset the _ortResult to null before assigning a new value, otherwise no new value is emitted if the
-            // same file is loaded again.
-            _ortResult.value = null
+                // Reset the _ortResult to null before assigning a new value, otherwise no new value is emitted if the
+                // same file is loaded again.
+                _ortResult.value = null
 
-            runCatching {
-                _ortResult.value = file.readValue<OrtResult>().withResolvedScopes()
-            }.onFailure {
-                _error.value = "Could not load ORT result file '${file.absolutePath}': ${it.message}"
-                _state.value = OrtApiState.UNINITIALIZED
-            }.isSuccess
+                runCatching {
+                    _ortResult.value = file.readValue<OrtResult>().withResolvedScopes()
+                }.onFailure {
+                    _error.value = "Could not load ORT result file '${file.absolutePath}': ${it.message}"
+                    _state.value = OrtApiState.UNINITIALIZED
+                }.isSuccess
+            }
         }
-    }
 
     /** Stop processing the result. This model must not be used afterwards. */
     fun close() {
@@ -235,10 +236,11 @@ data class WorkbenchSettings(
     val theme: WorkbenchTheme = WorkbenchTheme.AUTO
 ) {
     companion object {
-        fun default() = WorkbenchSettings(
-            ortConfigDir = ortConfigDirectory.invariantSeparatorsPath,
-            theme = WorkbenchTheme.AUTO
-        )
+        fun default() =
+            WorkbenchSettings(
+                ortConfigDir = ortConfigDirectory.invariantSeparatorsPath,
+                theme = WorkbenchTheme.AUTO
+            )
     }
 }
 

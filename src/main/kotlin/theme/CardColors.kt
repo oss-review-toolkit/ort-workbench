@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.Dp
 fun CardDefaults.elevatedSurfaceColors(
     elevation: Dp,
     contentColor: Color = MaterialTheme.colorScheme.onSurface
-): CardColors = cardColors(
-    containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(elevation),
-    contentColor = contentColor
-)
+): CardColors =
+    cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(elevation),
+        contentColor = contentColor
+    )

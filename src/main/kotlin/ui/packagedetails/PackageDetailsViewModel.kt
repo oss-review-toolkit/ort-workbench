@@ -18,12 +18,13 @@ class PackageDetailsViewModel(ortModel: OrtModel, private val pkgId: Identifier)
         .map { createState(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, createState(ortModel.api.value))
 
-    private fun createState(api: OrtApi) = PackageDetailsState(
-        PackageInfo(
-            id = pkgId,
-            pkg = api.getCuratedPackageOrProject(pkgId),
-            project = api.getProject(pkgId),
-            license = api.getResolvedLicense(pkgId)
+    private fun createState(api: OrtApi) =
+        PackageDetailsState(
+            PackageInfo(
+                id = pkgId,
+                pkg = api.getCuratedPackageOrProject(pkgId),
+                project = api.getProject(pkgId),
+                license = api.getResolvedLicense(pkgId)
+            )
         )
-    )
 }
