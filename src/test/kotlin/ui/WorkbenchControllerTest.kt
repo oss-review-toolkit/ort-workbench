@@ -3,7 +3,11 @@ package org.ossreviewtoolkit.workbench.ui
 import androidx.lifecycle.viewModelScope
 
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.engine.spec.tempfile
+import io.kotest.matchers.collections.beEmpty
+import io.kotest.matchers.collections.containExactly
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 
 import kotlin.time.Duration.Companion.seconds
@@ -13,6 +17,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeout
 
 import org.ossreviewtoolkit.workbench.awaitLoadedInfo
+import org.ossreviewtoolkit.workbench.awaitValue
 import org.ossreviewtoolkit.workbench.createTestViewModel
 import org.ossreviewtoolkit.workbench.testResultFile
 
@@ -30,6 +35,31 @@ class WorkbenchControllerTest : WordSpec({
             // Wait until the view model scope is cancelled, which happens asynchronously.
             withTimeout(30.seconds) { viewModel.viewModelScope.coroutineContext.job.join() }
             viewModel.viewModelScope.isActive shouldBe false
+        }
+
+        "remove the info of the result" {
+            val controller = WorkbenchController()
+            controller.openOrtResult(testResultFile)
+            val info = controller.ortModel.value.shouldNotBeNull().awaitLoadedInfo()
+            controller.ortModelInfos.awaitValue { info in it }
+
+            controller.closeOrtModel(info)
+
+            controller.ortModelInfos.awaitValue { it.isEmpty() } should beEmpty()
+        }
+    }
+
+    "ortModelInfos" should {
+        "contain the infos of the loaded results" {
+            val otherResultFile = tempfile(suffix = ".yml").also { testResultFile.copyTo(it, overwrite = true) }
+            val controller = WorkbenchController()
+
+            controller.openOrtResult(testResultFile)
+            controller.openOrtResult(otherResultFile)
+
+            // The infos are updated asynchronously, so wait until both contain the file path.
+            val infos = controller.ortModelInfos.awaitValue { infos -> infos.count { it.filePath.isNotEmpty() } == 2 }
+            infos.map { it.filePath } should containExactly(testResultFile.absolutePath, otherResultFile.absolutePath)
         }
     }
 })

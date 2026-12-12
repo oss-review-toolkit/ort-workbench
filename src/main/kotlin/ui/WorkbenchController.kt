@@ -12,9 +12,15 @@ import java.util.concurrent.ConcurrentHashMap
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -57,6 +63,17 @@ class WorkbenchController {
 
     private val _ortModel = MutableStateFlow<OrtModel?>(null)
     val ortModel: StateFlow<OrtModel?> = _ortModel
+
+    /** The infos of the [ortModels] that are available, in the same order. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val ortModelInfos: StateFlow<List<OrtModelInfo>> = _ortModels.flatMapLatest { ortModels ->
+        // Combining an empty list of flows emits nothing, so emit the empty list explicitly.
+        if (ortModels.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            combine(ortModels.map { it.info }) { infos -> infos.filterNotNull() }
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val navigations = ConcurrentHashMap<OrtModel, ResultNavigation>()
 
