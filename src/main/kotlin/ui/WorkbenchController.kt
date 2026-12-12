@@ -185,25 +185,18 @@ class WorkbenchController {
     }
 
     fun selectOrtModel(ortModelInfo: OrtModelInfo) {
-        scope.launch {
-            ortModels.value.find { it.info.value == ortModelInfo }?.let {
-                _ortModel.value = it
-            }
-        }
+        ortModels.value.find { it.info.value == ortModelInfo }?.let { _ortModel.value = it }
     }
 
+    /** Close the result with the [ortModelInfo]. Must be called from the UI thread, as it closes its navigation. */
     fun closeOrtModel(ortModelInfo: OrtModelInfo) {
-        scope.launch {
-            ortModels.value.find { it.info.value == ortModelInfo }?.let {
-                _ortModels.update { models -> models - it }
+        val closedOrtModel = ortModels.value.find { it.info.value == ortModelInfo } ?: return
 
-                // The navigation is used by the UI, so close it on the UI thread.
-                withContext(Dispatchers.Main) { navigations.remove(it)?.close() }
-                it.close()
+        _ortModels.update { it - closedOrtModel }
+        navigations.remove(closedOrtModel)?.close()
+        closedOrtModel.close()
 
-                // Only change the selection if the closed model is still selected.
-                _ortModel.compareAndSet(expect = it, update = _ortModels.value.firstOrNull())
-            }
-        }
+        // Only change the selection if the closed model is still selected.
+        _ortModel.compareAndSet(expect = closedOrtModel, update = _ortModels.value.firstOrNull())
     }
 }
