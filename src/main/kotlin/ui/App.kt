@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -44,8 +43,6 @@ import androidx.navigation3.ui.NavDisplay
 
 import java.awt.datatransfer.DataFlavor
 import java.io.File
-
-import kotlinx.coroutines.launch
 
 import org.jetbrains.compose.resources.imageResource
 
@@ -84,8 +81,6 @@ fun App(controller: WorkbenchController) {
     val ortModel by controller.ortModel.collectAsState()
     val apiState = ortModel?.state?.collectAsState()?.value
 
-    val scope = rememberCoroutineScope()
-
     OrtWorkbenchTheme(settings.theme) {
         var isDragging by remember { mutableStateOf(false) }
 
@@ -106,9 +101,7 @@ fun App(controller: WorkbenchController) {
                         @Suppress("UNCHECKED_CAST")
                         val files = getTransferData(DataFlavor.javaFileListFlavor) as List<File>
 
-                        scope.launch {
-                            files.forEach { file -> controller.openOrtResult(file) }
-                        }
+                        controller.openOrtResults(files)
 
                         return true
                     }

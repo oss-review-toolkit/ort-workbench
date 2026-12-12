@@ -148,6 +148,18 @@ class WorkbenchControllerTest : WordSpec({
         }
     }
 
+    "openOrtResults()" should {
+        "open all files" {
+            val otherResultFile = tempResultFile()
+            val controller = WorkbenchController()
+
+            controller.openOrtResults(listOf(testResultFile, otherResultFile))
+
+            val infos = controller.ortModelInfos.awaitValue { infos -> infos.count { it.filePath.isNotEmpty() } == 2 }
+            infos.map { it.filePath } should containExactly(testResultFile.absolutePath, otherResultFile.absolutePath)
+        }
+    }
+
     "ortModelInfos" should {
         "contain the infos of the loaded results" {
             val otherResultFile = tempfile(suffix = ".yml").also { testResultFile.copyTo(it, overwrite = true) }
