@@ -22,25 +22,26 @@ import androidx.compose.ui.unit.dp
 import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
-fun StyledCard(titleIcon: Painter? = null, title: String, content: @Composable (ColumnScope.() -> Unit)) = Card(
-    modifier = Modifier.fillMaxWidth(),
-    colors = CardDefaults.elevatedSurfaceColors(8.dp),
-    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-) {
-    Column {
-        Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                titleIcon?.run { Icon(titleIcon, contentDescription = title, modifier = Modifier.size(24.dp)) }
-                Text(title, style = MaterialTheme.typography.headlineMedium)
+fun StyledCard(titleIcon: Painter? = null, title: String, content: @Composable (ColumnScope.() -> Unit)) =
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedSurfaceColors(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    titleIcon?.run { Icon(titleIcon, contentDescription = title, modifier = Modifier.size(24.dp)) }
+                    Text(title, style = MaterialTheme.typography.headlineMedium)
+                }
+            }
+
+            Column(modifier = Modifier.padding(15.dp)) {
+                content()
             }
         }
-
-        Column(modifier = Modifier.padding(15.dp)) {
-            content()
-        }
     }
-}

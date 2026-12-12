@@ -23,6 +23,9 @@ ktlint:
     active: false
   CommentWrapping:
     active: false
+  FunctionSignature:
+    active: true
+    functionBodyExpressionWrapping: multiline
   ImportOrdering:
     active: false
   MaximumLineLength:

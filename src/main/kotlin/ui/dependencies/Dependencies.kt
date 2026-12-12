@@ -170,41 +170,42 @@ private fun Search(
     onSelectNextSearchHit: () -> Unit,
     onSelectPreviousSearchHit: () -> Unit
 ) {
-    fun handleSearchKeyEvent(event: KeyEvent) = when (event.type) {
-        KeyEventType.KeyDown -> {
-            when (event.key) {
-                Key.Enter -> {
-                    onSelectNextSearchHit()
-                    true
-                }
+    fun handleSearchKeyEvent(event: KeyEvent) =
+        when (event.type) {
+            KeyEventType.KeyDown -> {
+                when (event.key) {
+                    Key.Enter -> {
+                        onSelectNextSearchHit()
+                        true
+                    }
 
-                else -> false
+                    else -> false
+                }
             }
-        }
 
-        KeyEventType.KeyUp -> {
-            when (event.key) {
-                Key.DirectionDown -> {
-                    onSelectNextSearchHit()
-                    true
+            KeyEventType.KeyUp -> {
+                when (event.key) {
+                    Key.DirectionDown -> {
+                        onSelectNextSearchHit()
+                        true
+                    }
+
+                    Key.DirectionUp -> {
+                        onSelectPreviousSearchHit()
+                        true
+                    }
+
+                    Key.Escape -> {
+                        onSearchChange("")
+                        true
+                    }
+
+                    else -> false
                 }
-
-                Key.DirectionUp -> {
-                    onSelectPreviousSearchHit()
-                    true
-                }
-
-                Key.Escape -> {
-                    onSearchChange("")
-                    true
-                }
-
-                else -> false
             }
-        }
 
-        else -> false
-    }
+            else -> false
+        }
 
     Box(modifier = Modifier.padding(horizontal = 15.dp, vertical = 5.dp)) {
         FilterTextField(

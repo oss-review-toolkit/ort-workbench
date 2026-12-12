@@ -99,22 +99,23 @@ data class ViolationsFilter(
     val severity: FilterData<Severity> = FilterData(),
     val text: String = ""
 ) {
-    fun check(violation: ResolvedRuleViolation) = matchValue(identifier.selectedItem, violation.pkg)
-        && matchValue(license.selectedItem, violation.license)
-        && matchValue(licenseSource.selectedItem, violation.licenseSources)
-        && matchResolutionStatus(resolutionStatus.selectedItem, violation.resolutions)
-        && matchString(rule.selectedItem, violation.rule)
-        && matchValue(severity.selectedItem, violation.severity)
-        && matchStringContains(
-            text,
-            listOfNotNull(
-                violation.pkg?.toCoordinates(),
-                violation.rule,
-                violation.license?.toString(),
-                violation.message,
-                violation.howToFix
-            ) + violation.licenseSources.map { it.name }
-        )
+    fun check(violation: ResolvedRuleViolation) =
+        matchValue(identifier.selectedItem, violation.pkg)
+            && matchValue(license.selectedItem, violation.license)
+            && matchValue(licenseSource.selectedItem, violation.licenseSources)
+            && matchResolutionStatus(resolutionStatus.selectedItem, violation.resolutions)
+            && matchString(rule.selectedItem, violation.rule)
+            && matchValue(severity.selectedItem, violation.severity)
+            && matchStringContains(
+                text,
+                listOfNotNull(
+                    violation.pkg?.toCoordinates(),
+                    violation.rule,
+                    violation.license?.toString(),
+                    violation.message,
+                    violation.howToFix
+                ) + violation.licenseSources.map { it.name }
+            )
 
     fun updateOptions(identifiers: List<Identifier>, licenses: List<SpdxSingleLicenseExpression>, rules: List<String>) =
         ViolationsFilter(

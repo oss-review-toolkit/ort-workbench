@@ -72,35 +72,36 @@ fun <VALUE> Tree(
         DefaultItemContent(item, isSelected)
     }
 ) {
-    fun handleKeyEvent(event: KeyEvent) = when (event.type) {
-        KeyEventType.KeyUp -> {
-            when (event.key) {
-                Key.DirectionDown -> {
-                    state.selectNextItem()
-                    true
-                }
+    fun handleKeyEvent(event: KeyEvent) =
+        when (event.type) {
+            KeyEventType.KeyUp -> {
+                when (event.key) {
+                    Key.DirectionDown -> {
+                        state.selectNextItem()
+                        true
+                    }
 
-                Key.DirectionUp -> {
-                    state.selectPreviousItem()
-                    true
-                }
+                    Key.DirectionUp -> {
+                        state.selectPreviousItem()
+                        true
+                    }
 
-                Key.DirectionLeft -> {
-                    state.collapseSelectedItem()
-                    true
-                }
+                    Key.DirectionLeft -> {
+                        state.collapseSelectedItem()
+                        true
+                    }
 
-                Key.DirectionRight -> {
-                    state.expandSelectedItem()
-                    true
-                }
+                    Key.DirectionRight -> {
+                        state.expandSelectedItem()
+                        true
+                    }
 
-                else -> false
+                    else -> false
+                }
             }
-        }
 
-        else -> false
-    }
+            else -> false
+        }
 
     if (state.isItemAutoSelected) {
         val selectedItemIndex = state.visibleItems.indexOf(state.selectedItem)
