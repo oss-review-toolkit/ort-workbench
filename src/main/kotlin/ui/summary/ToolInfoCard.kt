@@ -53,8 +53,8 @@ fun ToolInfoCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     StyledCard(
-        titleIcon = painterResource(icon.resource),
-        title = toolName
+        title = toolName,
+        titleIcon = painterResource(icon.resource)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

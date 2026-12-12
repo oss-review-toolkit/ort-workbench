@@ -39,8 +39,8 @@ private const val MEBI = KIBI * KIBI
 @Composable
 fun ResultFileInfoCard(info: ResultFileInfo) {
     StyledCard(
-        titleIcon = rememberVectorPainter(Icons.Default.FilePresent),
-        title = "ORT Result File"
+        title = "ORT Result File",
+        titleIcon = rememberVectorPainter(Icons.Default.FilePresent)
     ) {
         Row(modifier = Modifier.padding(vertical = 15.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(modifier = Modifier.weight(0.75f), horizontalAlignment = Alignment.CenterHorizontally) {

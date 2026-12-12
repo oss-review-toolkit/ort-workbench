@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
-fun StyledCard(titleIcon: Painter? = null, title: String, content: @Composable (ColumnScope.() -> Unit)) =
+fun StyledCard(title: String, titleIcon: Painter? = null, content: @Composable (ColumnScope.() -> Unit)) =
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.elevatedSurfaceColors(8.dp),

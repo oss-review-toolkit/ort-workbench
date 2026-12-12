@@ -210,10 +210,10 @@ private fun Search(
     Box(modifier = Modifier.padding(horizontal = 15.dp, vertical = 5.dp)) {
         FilterTextField(
             filterText = search,
-            label = "Search",
-            image = Icons.Default.Search,
+            onFilterChange = onSearchChange,
             modifier = Modifier.onKeyEvent(::handleSearchKeyEvent),
-            onSearchChange
+            label = "Search",
+            image = Icons.Default.Search
         )
     }
 
@@ -254,8 +254,8 @@ fun DependencyTree(state: DependenciesState.Success) {
         val listState = rememberLazyListState()
 
         Tree(
-            modifier = Modifier.fillMaxSize().padding(top = 5.dp, start = 15.dp, end = 15.dp),
             state = state.treeState,
+            modifier = Modifier.fillMaxSize().padding(top = 5.dp, start = 15.dp, end = 15.dp),
             listState = listState,
             itemContent = { item, isSelected -> DependencyItem(item, isSelected) }
         )
