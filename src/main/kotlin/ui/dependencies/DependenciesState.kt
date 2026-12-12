@@ -79,8 +79,8 @@ sealed interface DependenciesState {
     }
 }
 
-sealed class DependencyTreeItem {
-    abstract val name: String
+sealed interface DependencyTreeItem {
+    val name: String
 }
 
 class DependencyTreeProject(
@@ -88,11 +88,11 @@ class DependencyTreeProject(
     val linkage: PackageLinkage,
     val issues: List<Issue>,
     val resolvedLicense: ResolvedLicenseInfo
-) : DependencyTreeItem() {
+) : DependencyTreeItem {
     override val name = project.id.toCoordinates()
 }
 
-class DependencyTreeScope(val project: Project, val scope: Scope) : DependencyTreeItem() {
+class DependencyTreeScope(val project: Project, val scope: Scope) : DependencyTreeItem {
     override val name = scope.name
 }
 
@@ -103,13 +103,13 @@ class DependencyTreePackage(
     val linkage: PackageLinkage,
     val issues: List<Issue>,
     val resolvedLicense: ResolvedLicenseInfo?
-) : DependencyTreeItem() {
+) : DependencyTreeItem {
     override val name = id.toCoordinates()
 }
 
 class DependencyTreeError(
     val id: Identifier,
     val message: String
-) : DependencyTreeItem() {
+) : DependencyTreeItem {
     override val name = id.toCoordinates()
 }
