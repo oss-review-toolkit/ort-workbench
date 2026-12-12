@@ -20,6 +20,7 @@ import kotlinx.coroutines.withTimeout
 import org.ossreviewtoolkit.model.Identifier
 import org.ossreviewtoolkit.workbench.model.OrtApiState
 import org.ossreviewtoolkit.workbench.model.OrtModel
+import org.ossreviewtoolkit.workbench.model.OrtModelInfo
 import org.ossreviewtoolkit.workbench.model.WorkbenchSettings
 
 /** The ORT result used by the tests, see `src/test/resources`. */
@@ -47,6 +48,18 @@ suspend fun createTestOrtModel(): OrtModel {
     ortModel.state.awaitValue { it == OrtApiState.READY }
 
     return ortModel
+}
+
+/**
+ * Wait until the info of this model describes the loaded result [file] and return it. The info is updated
+ * asynchronously while the result is loaded, so it can still be a placeholder or lack the projects after loading.
+ */
+suspend fun OrtModel.awaitLoadedInfo(file: File = testResultFile): OrtModelInfo {
+    val info = info.awaitValue {
+        it != null && it.filePath == file.absolutePath && it.projectsByPackageManager.isNotEmpty()
+    }
+
+    return checkNotNull(info)
 }
 
 /** Wait until this flow emits a value that matches the [predicate] and return it. Fail if this takes too long. */
