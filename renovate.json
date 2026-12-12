@@ -3,9 +3,6 @@
   "extends": [
     "github>oss-review-toolkit/.github//renovate-config"
   ],
-  "ignoreDeps": [
-    "org.jetbrains.kotlin.jvm"
-  ],
   "packageRules": [
     {
       "matchManagers": ["gradle"],
