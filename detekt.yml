@@ -15,8 +15,6 @@ complexity:
     active: false
 
 ktlint:
-  BlankLineBetweenWhenConditions:
-    active: false
   ChainMethodContinuation:
     active: false
   ChainWrapping:
@@ -50,15 +48,21 @@ naming:
     ignoreAnnotated: ['Composable']
   InvalidPackageDeclaration:
     active: false
-  MatchingDeclarationName:
-    active: false
+
+potential-bugs:
+  MissingPackageDeclaration:
+    active: true
 
 style:
+  DestructuringDeclarationWithTooManyEntries:
+    maxDestructuringEntries: 4
   ForbiddenComment:
     active: false
   MagicNumber:
     active: true
     ignoreAnnotated: ['Composable', 'Preview']
+  SpacingAfterPackageAndImports:
+    active: true
   UnusedPrivateFunction:
     active: true
     ignoreAnnotated: ['Preview']
@@ -72,4 +76,4 @@ ORT:
   OrtImportOrder:
     active: true
   OrtPackageNaming:
-    active: false
+    active: true
