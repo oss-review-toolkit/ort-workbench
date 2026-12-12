@@ -40,7 +40,6 @@ import org.ossreviewtoolkit.workbench.model.ResolvedRuleViolation
 import org.ossreviewtoolkit.workbench.theme.elevatedSurfaceColors
 
 @Composable
-@Preview
 fun Violations(viewModel: ViolationsViewModel) {
     val stateState = viewModel.state.collectAsState()
 
