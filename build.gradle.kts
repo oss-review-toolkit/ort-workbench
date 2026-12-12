@@ -80,6 +80,10 @@ detekt {
 tasks.withType<Detekt>().configureEach {
     jvmTarget = maxKotlinJvmTarget.target
 
+    // Do not analyze generated code, like the accessors for the Compose resources.
+    val generatedSourcesDir = layout.buildDirectory.dir("generated").get().asFile
+    exclude { it.file.startsWith(generatedSourcesDir) }
+
     reports {
         sarif.required = true
     }
