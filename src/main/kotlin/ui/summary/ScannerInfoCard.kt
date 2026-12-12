@@ -66,9 +66,9 @@ private fun ScannerInfoCardPreview() {
                 scannerStats = ScannerStats(
                     scannerWrapperStats = mapOf(
                         ScannerDetails(name = "ScanCode", version = "32.0.6", configuration = "") to
-                                ScannerWrapperStats(1, 2, 3, 4, 5),
+                            ScannerWrapperStats(1, 2, 3, 4, 5),
                         ScannerDetails(name = "ScanCode", version = "32.0.7", configuration = "") to
-                                ScannerWrapperStats(6, 7, 8, 9, 10)
+                            ScannerWrapperStats(6, 7, 8, 9, 10)
                     )
                 )
             ),

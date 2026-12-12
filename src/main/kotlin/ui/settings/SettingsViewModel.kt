@@ -90,7 +90,7 @@ data class OrtConfigFile(
 private val ORT_CONFIG_DIR = OrtConfigFile(
     name = "ORT configuration directory",
     description = "The directory that contains the ORT configuration files. The ORT workbench currently requires " +
-            "that all configuration files use their default file names.",
+        "that all configuration files use their default file names.",
     documentationUrl = "https://github.com/oss-review-toolkit/ort#configuration-files",
     fileName = "config", // TODO: ORT should provide a constant for that.
     fileType = FileType.DIRECTORY
@@ -108,9 +108,9 @@ private val ORT_CONFIG_FILES = listOf(
     OrtConfigFile(
         name = "Copyright garbage file",
         description = "A list of copyright statements that are considered garbage, for example statements that were " +
-                "incorrectly classified as copyrights by a scanner.",
+            "incorrectly classified as copyrights by a scanner.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/" +
-                "config-file-copyright-garbage-yml.md",
+            "config-file-copyright-garbage-yml.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/copyright-garbage.yml",
         fileName = ORT_COPYRIGHT_GARBAGE_FILENAME,
         fileType = FileType.FILE
@@ -118,7 +118,7 @@ private val ORT_CONFIG_FILES = listOf(
     OrtConfigFile(
         name = "Curations file",
         description = "A file to correct invalid or missing package metadata, and to set the concluded license for " +
-                "packages.",
+            "packages.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/config-file-curations-yml.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/curations.yml",
         fileName = ORT_PACKAGE_CURATIONS_FILENAME,
@@ -134,7 +134,7 @@ private val ORT_CONFIG_FILES = listOf(
     OrtConfigFile(
         name = "How to fix text provider script",
         description = "A Kotlin script that enables the injection of how-to-fix texts in markdown format for ORT " +
-                "issues into the reports.",
+            "issues into the reports.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/how-to-fix-text-provider-kts.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/how-to-fix-text-provider.kts",
         fileName = ORT_HOW_TO_FIX_TEXT_PROVIDER_FILENAME,
@@ -144,7 +144,7 @@ private val ORT_CONFIG_FILES = listOf(
         name = "License classifications file",
         description = "A file that contains user-defined categorization of licenses.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/" +
-                "config-file-license-classifications-yml.md",
+            "config-file-license-classifications-yml.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/license-classifications.yml",
         fileName = ORT_LICENSE_CLASSIFICATIONS_FILENAME,
         fileType = FileType.FILE
@@ -152,7 +152,7 @@ private val ORT_CONFIG_FILES = listOf(
     OrtConfigFile(
         name = "Resolutions file",
         description = "Configurations to resolve any issues or rule violations by providing a mandatory reason, and " +
-                "an optional comment to justify the resolution on a global scale.",
+            "an optional comment to justify the resolution on a global scale.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/config-file-resolutions-yml.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/resolutions.yml",
         fileName = ORT_RESOLUTIONS_FILENAME,
@@ -161,9 +161,9 @@ private val ORT_CONFIG_FILES = listOf(
     OrtConfigFile(
         name = "Package configuration file",
         description = "A file containing configurations to set provenance-specific path excludes and license finding " +
-                "curations for dependency packages to address issues found within a scan result.",
+            "curations for dependency packages to address issues found within a scan result.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/" +
-                "config-file-package-configuration-yml.md",
+            "config-file-package-configuration-yml.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/package-configurations.ort.yml",
         fileName = "package-configurations.yml", // TODO: ORT should provide a constant for that.
         fileType = FileType.FILE
@@ -172,7 +172,7 @@ private val ORT_CONFIG_FILES = listOf(
         name = "Package configuration directory",
         description = "A directory containing package configuration files.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/" +
-                "config-file-package-configuration-yml.md",
+            "config-file-package-configuration-yml.md",
         fileName = ORT_PACKAGE_CONFIGURATIONS_DIRNAME,
         fileType = FileType.DIRECTORY
     ),
@@ -181,7 +181,7 @@ private val ORT_CONFIG_FILES = listOf(
         description = "A file containing policy rule implementations to be used with the evaluator.",
         documentationUrl = "https://github.com/oss-review-toolkit/ort/blob/master/docs/file-rules-kts.md",
         exampleUrl = "https://github.com/oss-review-toolkit/ort/blob/master/examples/evaluator-rules/src/main/" +
-                "resources/example.rules.kts",
+            "resources/example.rules.kts",
         fileName = ORT_EVALUATOR_RULES_FILENAME,
         fileType = FileType.FILE
     )
