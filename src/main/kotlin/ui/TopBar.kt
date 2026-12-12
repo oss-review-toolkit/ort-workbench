@@ -99,7 +99,7 @@ fun OrtModelSelector(
             onClick = { expanded = !expanded },
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
         ) {
-            Text(selectedOrtModel?.name ?: "")
+            Text(selectedOrtModel?.name.orEmpty())
 
             val image = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore
             Icon(image, if (expanded) "expand" else "collapse")
