@@ -31,10 +31,10 @@ private const val HINT_ALPHA = 0.7f
 @Composable
 fun FilterTextField(
     filterText: String,
-    label: String = "Filter",
-    image: ImageVector = Icons.Default.Filter,
+    onFilterChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onFilterChange: (String) -> Unit
+    label: String = "Filter",
+    image: ImageVector = Icons.Default.Filter
 ) {
     val state = rememberTextFieldState(filterText)
     val currentOnFilterChange by rememberUpdatedState(onFilterChange)

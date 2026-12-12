@@ -13,8 +13,8 @@ import org.ossreviewtoolkit.workbench.utils.OrtIcon
 @Composable
 fun EmptyToolInfoCard(icon: OrtIcon, toolName: String) {
     StyledCard(
-        titleIcon = painterResource(icon.resource),
-        title = toolName
+        title = toolName,
+        titleIcon = painterResource(icon.resource)
     ) {
         Text("The $toolName was not executed.")
     }

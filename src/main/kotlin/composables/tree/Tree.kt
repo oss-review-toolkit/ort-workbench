@@ -35,8 +35,8 @@ import org.ossreviewtoolkit.workbench.composables.Preview
 
 @Composable
 fun <VALUE> Tree(
-    modifier: Modifier = Modifier,
     roots: List<TreeNode<VALUE>>,
+    modifier: Modifier = Modifier,
     startExpanded: Boolean = false,
     listState: LazyListState = rememberLazyListState(),
     indentation: Dp = 5.dp,
@@ -48,8 +48,8 @@ fun <VALUE> Tree(
     }
 ) {
     Tree(
-        modifier = modifier,
         state = remember(roots, startExpanded) { TreeState(roots, startExpanded) },
+        modifier = modifier,
         listState = listState,
         indentation = indentation,
         expandIcon = expandIcon,
@@ -61,8 +61,8 @@ fun <VALUE> Tree(
 
 @Composable
 fun <VALUE> Tree(
-    modifier: Modifier = Modifier,
     state: TreeState<VALUE>,
+    modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     indentation: Dp = 5.dp,
     expandIcon: ImageVector = Icons.Default.ChevronRight,
