@@ -12,7 +12,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeout
 
-import org.ossreviewtoolkit.workbench.awaitValue
+import org.ossreviewtoolkit.workbench.awaitLoadedInfo
 import org.ossreviewtoolkit.workbench.createTestViewModel
 import org.ossreviewtoolkit.workbench.testResultFile
 
@@ -25,7 +25,7 @@ class WorkbenchControllerTest : WordSpec({
             val navigation = controller.getNavigation(ortModel).shouldNotBeNull()
             val viewModel = navigation.viewModelStore.createTestViewModel()
 
-            controller.closeOrtModel(ortModel.info.awaitValue { it != null }.shouldNotBeNull())
+            controller.closeOrtModel(ortModel.awaitLoadedInfo())
 
             // Wait until the view model scope is cancelled, which happens asynchronously.
             withTimeout(30.seconds) { viewModel.viewModelScope.coroutineContext.job.join() }
