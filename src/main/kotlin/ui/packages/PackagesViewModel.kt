@@ -89,12 +89,12 @@ class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
         filter.value = filter.value.updateOptions(
             types = packages.mapTo(sortedSetOf()) { it.curatedPackage.metadata.id.type }.toList(),
             namespaces = packages.mapTo(sortedSetOf()) { it.curatedPackage.metadata.id.namespace }.toList(),
-            projects = packages.flatMapTo(sortedSetOf()) { it.references.map { it.project } }.toList(),
-            scopes = packages.flatMapTo(sortedSetOf()) {
-                it.references.flatMap { it.scopes.map { it.scope } }
+            projects = packages.flatMapTo(sortedSetOf()) { pkg -> pkg.references.map { it.project } }.toList(),
+            scopes = packages.flatMapTo(sortedSetOf()) { pkg ->
+                pkg.references.flatMap { it.scopes }.map { it.scope }
             }.toList(),
-            licenses = packages.flatMapTo(sortedSetOf(spdxExpressionStringComparator)) {
-                it.resolvedLicenseInfo.licenses.map { it.license }
+            licenses = packages.flatMapTo(sortedSetOf(spdxExpressionStringComparator)) { pkg ->
+                pkg.resolvedLicenseInfo.licenses.map { it.license }
             }.toList()
         )
     }
@@ -155,7 +155,7 @@ data class PackageInfo(
     val vulnerabilities: List<ResolvedVulnerability>,
     val scanResultInfos: List<ScanResultInfo>
 ) {
-    fun isExcluded() = references.all { it.isExcluded || it.scopes.all { it.isExcluded } }
+    fun isExcluded() = references.all { reference -> reference.isExcluded || reference.scopes.all { it.isExcluded } }
 }
 
 data class ScanResultInfo(
@@ -180,7 +180,7 @@ data class PackagesFilter(
             && matchString(type.selectedItem, pkg.curatedPackage.metadata.id.type)
             && matchString(namespace.selectedItem, pkg.curatedPackage.metadata.id.namespace)
             && matchAnyValue(project.selectedItem, pkg.references.map { it.project })
-            && matchString(scope.selectedItem, pkg.references.flatMap { it.scopes.map { it.scope } })
+            && matchString(scope.selectedItem, pkg.references.flatMap { it.scopes }.map { it.scope })
             && matchAnyValue(license.selectedItem, pkg.resolvedLicenseInfo.licenses.map { it.license })
             && matchIssueStatus(issueStatus.selectedItem, pkg.issues)
             && matchViolationStatus(violationStatus.selectedItem, pkg.violations)
