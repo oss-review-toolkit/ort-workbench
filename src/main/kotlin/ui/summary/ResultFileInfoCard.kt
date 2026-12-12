@@ -23,6 +23,7 @@ import com.seanproctor.datatable.DataColumn
 import com.seanproctor.datatable.material3.DataTable
 
 import java.time.Instant
+import java.util.Locale
 
 import org.ossreviewtoolkit.model.VcsInfo
 import org.ossreviewtoolkit.model.VcsType
@@ -49,7 +50,7 @@ fun ResultFileInfoCard(info: ResultFileInfo) {
                     headers = "Property" to "Value",
                     data = mapOf(
                         "Path" to info.absolutePath,
-                        "Size" to "%.2f MiB".format(info.size.toFloat() / MEBI),
+                        "Size" to "%.2f MiB".format(Locale.getDefault(), info.size.toFloat() / MEBI),
                         "Modified" to rememberFormattedDatetime(info.timestamp)
                     )
                 )
