@@ -49,6 +49,10 @@ naming:
   InvalidPackageDeclaration:
     active: false
 
+performance:
+  SpreadOperator:
+    active: false
+
 potential-bugs:
   MissingPackageDeclaration:
     active: true
@@ -63,6 +67,8 @@ style:
     ignoreAnnotated: ['Composable', 'Preview']
   SpacingAfterPackageAndImports:
     active: true
+  StringShouldBeRawString:
+    ignoredCharacters: ['\n', '\t']
   UnusedPrivateFunction:
     active: true
     ignoreAnnotated: ['Preview']
