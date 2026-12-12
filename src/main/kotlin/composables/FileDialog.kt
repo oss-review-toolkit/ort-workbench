@@ -2,6 +2,8 @@ package org.ossreviewtoolkit.workbench.composables
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
@@ -21,6 +23,7 @@ fun FileDialog(
     require(isLoad)
 
     val fileType = FileKitType.File(fileExtensionFilter)
+    val currentOnResult by rememberUpdatedState(onResult)
 
     LaunchedEffect(Unit) {
         val pickedFile = FileKit.openFilePicker(
@@ -30,6 +33,6 @@ fun FileDialog(
             FileKitDialogSettings(title)
         )
 
-        onResult(pickedFile?.file?.toPath())
+        currentOnResult(pickedFile?.file?.toPath())
     }
 }
