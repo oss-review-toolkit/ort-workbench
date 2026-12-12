@@ -93,7 +93,13 @@ data class IssuesFilter(
         && matchResolutionStatus(resolutionStatus.selectedItem, issue.resolutions)
         && matchValue(severity.selectedItem, issue.severity)
         && matchString(source.selectedItem, issue.source)
-        && matchStringContains(text, issue.id.toCoordinates(), issue.source, issue.message)
+        && matchStringContains(
+            text,
+            issue.id.toCoordinates(),
+            issue.source,
+            issue.message,
+            issue.affectedPath.orEmpty()
+        )
         && matchValue(tool.selectedItem, issue.tool)
 
     fun updateOptions(identifiers: List<Identifier>, sources: List<String>) = IssuesFilter(
