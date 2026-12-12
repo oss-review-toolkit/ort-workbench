@@ -39,6 +39,9 @@ fun FilterTextField(
     val state = rememberTextFieldState(filterText)
     val currentOnFilterChange by rememberUpdatedState(onFilterChange)
 
+    // Only update the text if the filter text changes. A side effect would run on every recomposition, and could reset
+    // text that was typed before the change was reported back as the filter text.
+    @Suppress("UnnecessaryLaunchedEffect")
     LaunchedEffect(filterText) {
         if (state.text.toString() != filterText) state.setTextAndPlaceCursorAtEnd(filterText)
     }
