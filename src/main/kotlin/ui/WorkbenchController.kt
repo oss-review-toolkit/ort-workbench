@@ -11,8 +11,10 @@ import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,8 +29,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.common.safeMkdirs
 import org.ossreviewtoolkit.utils.ort.ortDataDirectory
+import org.ossreviewtoolkit.workbench.model.OrtApiState
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.OrtModelInfo
 import org.ossreviewtoolkit.workbench.model.WorkbenchSettings
@@ -81,6 +85,26 @@ class WorkbenchController {
 
     init {
         scope.launch { loadSettings() }
+    }
+
+    /**
+     * Ask for an ORT result file with the [openResultDialog] and open it. Do nothing if the dialog is already open or a
+     * result is being loaded. Must be called from the UI thread. Return the job of the request, which completes when
+     * the request is done.
+     */
+    fun loadResult(): Job {
+        // Start undispatched, so that the checks and the opening of the dialog happen before this function returns.
+        // Otherwise, another call could open the dialog again before this call opened it.
+        return scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val isNotLoadingFile = ortModels.value.none {
+                it.state.value in enumSetOf(OrtApiState.LOADING_RESULT, OrtApiState.PROCESSING_RESULT)
+            }
+
+            if (isNotLoadingFile && !openResultDialog.isAwaiting) {
+                val path = openResultDialog.awaitResult()
+                if (path != null) openOrtResult(path.toFile())
+            }
+        }
     }
 
     suspend fun openOrtResult(file: File) {

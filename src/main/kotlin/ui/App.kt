@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 
 import org.jetbrains.compose.resources.imageResource
 
-import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.common.titlecase
 import org.ossreviewtoolkit.workbench.composables.FileDialog
 import org.ossreviewtoolkit.workbench.model.OrtApiState
@@ -86,17 +85,6 @@ fun App(controller: WorkbenchController) {
     val apiState = ortModel?.state?.collectAsState()?.value
 
     val scope = rememberCoroutineScope()
-
-    fun loadResult() = scope.launch {
-        val isNotLoadingFile = controller.ortModels.value.none {
-            it.state.value in enumSetOf(OrtApiState.LOADING_RESULT, OrtApiState.PROCESSING_RESULT)
-        }
-
-        if (isNotLoadingFile && !controller.openResultDialog.isAwaiting) {
-            val path = controller.openResultDialog.awaitResult()
-            if (path != null) controller.openOrtResult(path.toFile())
-        }
-    }
 
     OrtWorkbenchTheme(settings.theme) {
         var isDragging by remember { mutableStateOf(false) }
@@ -139,9 +127,9 @@ fun App(controller: WorkbenchController) {
             }
         ) {
             if (apiState == OrtApiState.READY) {
-                MainLayout(controller, ::loadResult)
+                MainLayout(controller)
             } else {
-                LoadResult(controller, ::loadResult)
+                LoadResult(controller)
             }
 
             if (controller.openResultDialog.isAwaiting) {
@@ -157,7 +145,7 @@ fun App(controller: WorkbenchController) {
 }
 
 @Composable
-fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
+fun MainLayout(controller: WorkbenchController) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value ?: return
     val error by controller.error.collectAsState()
@@ -173,7 +161,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
         TopBar(
             selectedOrtModelInfo,
             ortModelInfos,
-            onLoadFile = onLoadResult,
+            onLoadFile = controller::loadResult,
             onSelectModel = { controller.selectOrtModel(it) },
             onCloseModel = { controller.closeOrtModel(it) }
         )
@@ -235,7 +223,7 @@ private fun Content(controller: WorkbenchController, ortModel: OrtModel, navigat
 }
 
 @Composable
-private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit) {
+private fun LoadResult(controller: WorkbenchController) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value
     val apiState = ortModel?.state?.collectAsState()?.value
@@ -256,7 +244,7 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
             CircularProgressIndicator()
             Text("${apiState?.name.orEmpty().replace("_", " ").titlecase()}...")
         } else {
-            Button(onClick = onLoadResult) {
+            Button(onClick = controller::loadResult) {
                 Text("Load ORT Result")
             }
         }
