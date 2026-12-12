@@ -122,7 +122,7 @@ class WorkbenchController {
         val newOrtModel = OrtModel(settings)
         navigations[newOrtModel] = ResultNavigation()
 
-        _ortModels.value = mutex.withLock { _ortModels.value + newOrtModel }
+        _ortModels.update { it + newOrtModel }
         _ortModel.value = newOrtModel
 
         if (!newOrtModel.loadOrtResult(file)) {
@@ -192,7 +192,7 @@ class WorkbenchController {
     fun closeOrtModel(ortModelInfo: OrtModelInfo) {
         scope.launch {
             ortModels.value.find { it.info.value == ortModelInfo }?.let {
-                _ortModels.value = _ortModels.value - it
+                _ortModels.update { models -> models - it }
 
                 // The navigation is used by the UI, so close it on the UI thread.
                 withContext(Dispatchers.Main) { navigations.remove(it)?.close() }
