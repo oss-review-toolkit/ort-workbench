@@ -93,7 +93,7 @@ fun App(controller: WorkbenchController) {
             it.state.value in enumSetOf(OrtApiState.LOADING_RESULT, OrtApiState.PROCESSING_RESULT)
         }
 
-        if (isNotLoadingFile) {
+        if (isNotLoadingFile && !controller.openResultDialog.isAwaiting) {
             val path = controller.openResultDialog.awaitResult()
             if (path != null) controller.openOrtResult(path.toFile())
         }
