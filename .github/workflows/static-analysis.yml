@@ -29,11 +29,17 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Run Detekt
         run: ./gradlew --stacktrace detekt
+      - name: Run Detekt with type resolution
+        run: ./gradlew --stacktrace --continue detektMain detektTest
+        if: ${{ always() }} # Run even if the previous step failed.
+      - name: Merge SARIF Files
+        run: ./gradlew --stacktrace mergeDetektReports
+        if: ${{ always() }} # Merge even if the previous steps failed.
       - name: Upload SARIF File
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        if: ${{ always() }} # Upload even if the previous step failed.
+        if: ${{ always() }} # Upload even if the previous steps failed.
         with:
-          sarif_file: build/reports/detekt/detekt.sarif
+          sarif_file: build/reports/detekt/merged.sarif
   renovate-validation:
     runs-on: ubuntu-26.04
     steps:

@@ -1,4 +1,5 @@
 import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.report.ReportMergeTask
 
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -87,6 +88,18 @@ tasks.withType<Detekt>().configureEach {
     reports {
         sarif.required = true
     }
+}
+
+tasks.register<ReportMergeTask>("mergeDetektReports") {
+    input = fileTree(layout.buildDirectory.dir("reports/detekt")) {
+        include("*.sarif")
+        exclude("merged.sarif")
+    }
+
+    output = layout.buildDirectory.file("reports/detekt/merged.sarif")
+
+    // Merge the reports of the detekt tasks that run in the same build.
+    mustRunAfter(tasks.withType<Detekt>())
 }
 
 tasks.test {
