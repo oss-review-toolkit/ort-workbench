@@ -67,6 +67,11 @@ style:
     maxDestructuringEntries: 4
   ForbiddenComment:
     active: false
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'Blocking the UI thread freezes the application. Launch a coroutine instead.'
+        value: 'kotlinx.coroutines.runBlocking'
   MagicNumber:
     active: true
     ignoreAnnotated: ['Composable', 'Preview']
