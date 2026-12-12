@@ -35,6 +35,7 @@ class PackagesViewModelTest : WordSpec({
             val state = viewModel.state.awaitValueOfType<PackagesState.Success> {
                 it.filter.scope.selectedItem == "test"
             }
+
             state.packages.map { it.curatedPackage.metadata.id } should containExactly(libCId)
         }
     }

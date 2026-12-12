@@ -59,6 +59,7 @@ class IssuesViewModelTest : WordSpec({
             val state = viewModel.state.awaitValueOfType<IssuesState.Success> {
                 it.issues.singleOrNull()?.resolutions?.isNotEmpty() == true
             }
+
             state.issues.shouldBeSingle().resolutions.map { it.comment } should containExactly("The POM is not needed.")
         }
     }

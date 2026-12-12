@@ -128,6 +128,7 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         selectedItem?.let { item ->
             selectedItem = items.find { it.key == item.key }
         }
+
         updateVisibleItems()
     }
 }

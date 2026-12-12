@@ -495,6 +495,7 @@ fun CopyrightSection(pkg: Package, resolvedLicense: ResolvedLicenseInfo?) {
         val copyrights = remember(resolvedLicense) {
             resolvedLicense?.getCopyrights().orEmpty().joinToString(separator = "\n")
         }
+
         CaptionedText("COPYRIGHTS", copyrights, modifier = Modifier.padding(top = 10.dp))
     }
 }
@@ -604,6 +605,7 @@ fun RepositoryColumn(vcs: VcsInfo, expanded: Boolean) {
                         modifier = Modifier.padding(start = 5.dp)
                     )
                 }
+
                 if (vcs.revision.isNotBlank()) {
                     Text(
                         text = "Revision: ${vcs.revision}",
@@ -701,6 +703,7 @@ fun IssuesSection(issues: List<Issue>) {
             } else {
                 "There were ${issues.size} issues during dependency resolution."
             }
+
             CaptionedText("ISSUES", text)
         }
     ) {
