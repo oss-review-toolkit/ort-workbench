@@ -17,8 +17,8 @@ class IssuesViewModelTest : WordSpec({
 
             val state = viewModel.awaitFilterOptions()
 
-            state.issues.map { it.id to it.message } should containExactly(
-                libBId to "Could not resolve the POM of lib-b."
+            state.issues.map { Triple(it.id, it.message, it.affectedPath) } should containExactly(
+                Triple(libBId, "Could not resolve the POM of lib-b.", "lib-b/pom.xml")
             )
             state.filter.identifier.options should containExactly(libBId)
         }
@@ -31,6 +31,16 @@ class IssuesViewModelTest : WordSpec({
 
             val state = viewModel.state.awaitValueOfType<IssuesState.Success> { it.filter.text == "no match" }
             state.issues should beEmpty()
+        }
+
+        "contain the issues with an affected path that matches the text filter" {
+            val viewModel = IssuesViewModel(createTestOrtModel())
+            viewModel.awaitFilterOptions()
+
+            viewModel.updateTextFilter("lib-b/pom")
+
+            val state = viewModel.state.awaitValueOfType<IssuesState.Success> { it.filter.text == "lib-b/pom" }
+            state.issues.map { it.id } should containExactly(libBId)
         }
 
         "be updated when the ORT API changes" {

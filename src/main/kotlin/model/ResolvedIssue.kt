@@ -14,7 +14,8 @@ data class ResolvedIssue(
     val timestamp: Instant,
     val source: String,
     val message: String,
-    val severity: Severity = Severity.ERROR
+    val severity: Severity = Severity.ERROR,
+    val affectedPath: String? = null
 ) {
     constructor(id: Identifier, tool: Tool, resolutions: List<IssueResolution>, issue: Issue) : this(
         id,
@@ -23,6 +24,7 @@ data class ResolvedIssue(
         issue.timestamp,
         issue.source,
         issue.message,
-        issue.severity
+        issue.severity,
+        issue.affectedPath
     )
 }

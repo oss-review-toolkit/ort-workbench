@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -45,12 +44,8 @@ import androidx.navigation3.ui.NavDisplay
 import java.awt.datatransfer.DataFlavor
 import java.io.File
 
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
-
 import org.jetbrains.compose.resources.imageResource
 
-import org.ossreviewtoolkit.utils.common.enumSetOf
 import org.ossreviewtoolkit.utils.common.titlecase
 import org.ossreviewtoolkit.workbench.composables.FileDialog
 import org.ossreviewtoolkit.workbench.model.OrtApiState
@@ -86,19 +81,6 @@ fun App(controller: WorkbenchController) {
     val ortModel by controller.ortModel.collectAsState()
     val apiState = ortModel?.state?.collectAsState()?.value
 
-    val scope = rememberCoroutineScope()
-
-    fun loadResult() = scope.launch {
-        val isNotLoadingFile = controller.ortModels.value.none {
-            it.state.value in enumSetOf(OrtApiState.LOADING_RESULT, OrtApiState.PROCESSING_RESULT)
-        }
-
-        if (isNotLoadingFile) {
-            val path = controller.openResultDialog.awaitResult()
-            if (path != null) controller.openOrtResult(path.toFile())
-        }
-    }
-
     OrtWorkbenchTheme(settings.theme) {
         var isDragging by remember { mutableStateOf(false) }
 
@@ -119,9 +101,7 @@ fun App(controller: WorkbenchController) {
                         @Suppress("UNCHECKED_CAST")
                         val files = getTransferData(DataFlavor.javaFileListFlavor) as List<File>
 
-                        scope.launch {
-                            files.forEach { file -> controller.openOrtResult(file) }
-                        }
+                        controller.openOrtResults(files)
 
                         return true
                     }
@@ -140,9 +120,9 @@ fun App(controller: WorkbenchController) {
             }
         ) {
             if (apiState == OrtApiState.READY) {
-                MainLayout(controller, ::loadResult)
+                MainLayout(controller)
             } else {
-                LoadResult(controller, ::loadResult)
+                LoadResult(controller)
             }
 
             if (controller.openResultDialog.isAwaiting) {
@@ -158,7 +138,7 @@ fun App(controller: WorkbenchController) {
 }
 
 @Composable
-fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
+fun MainLayout(controller: WorkbenchController) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value ?: return
     val error by controller.error.collectAsState()
@@ -167,15 +147,14 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
     val navigation = controller.getNavigation(ortModel) ?: return
 
     Column {
-        val ortModels by controller.ortModels.collectAsState()
-        val ortModelInfos by combine(ortModels.map { it.info }) { it.filterNotNull() }.collectAsState(emptyList())
+        val ortModelInfos by controller.ortModelInfos.collectAsState()
         val selectedOrtModelInfo by ortModel.info.collectAsState()
         val useOnlyResolvedConfiguration by ortModel.useOnlyResolvedConfiguration.collectAsState()
 
         TopBar(
             selectedOrtModelInfo,
             ortModelInfos,
-            onLoadFile = onLoadResult,
+            onLoadFile = controller::loadResult,
             onSelectModel = { controller.selectOrtModel(it) },
             onCloseModel = { controller.closeOrtModel(it) }
         )
@@ -184,7 +163,7 @@ fun MainLayout(controller: WorkbenchController, onLoadResult: () -> Unit) {
 
         Row {
             Menu(
-                navigation.currentRoute.menuItem,
+                currentItem = { navigation.currentRoute.menuItem },
                 useOnlyResolvedConfiguration = useOnlyResolvedConfiguration,
                 onSwitchUseOnlyResolvedConfiguration = { ortModel.switchUseOnlyResolvedConfiguration() },
                 onSelectMenuItem = navigation::navigate
@@ -237,7 +216,7 @@ private fun Content(controller: WorkbenchController, ortModel: OrtModel, navigat
 }
 
 @Composable
-private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit) {
+private fun LoadResult(controller: WorkbenchController) {
     val ortModelState = controller.ortModel.collectAsState()
     val ortModel = ortModelState.value
     val apiState = ortModel?.state?.collectAsState()?.value
@@ -258,7 +237,7 @@ private fun LoadResult(controller: WorkbenchController, onLoadResult: () -> Unit
             CircularProgressIndicator()
             Text("${apiState?.name.orEmpty().replace("_", " ").titlecase()}...")
         } else {
-            Button(onClick = onLoadResult) {
+            Button(onClick = controller::loadResult) {
                 Text("Load ORT Result")
             }
         }
