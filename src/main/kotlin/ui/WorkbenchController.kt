@@ -134,9 +134,10 @@ class WorkbenchController {
 
             // Only change the selection if no other model was selected in the meantime, e.g. by another concurrent
             // load, and only restore the previous model if it was not removed in the meantime.
-            if (_ortModel.value == newOrtModel) {
-                _ortModel.value = previousOrtModel?.takeIf { it in _ortModels.value } ?: _ortModels.value.lastOrNull()
-            }
+            _ortModel.compareAndSet(
+                expect = newOrtModel,
+                update = previousOrtModel?.takeIf { it in _ortModels.value } ?: _ortModels.value.lastOrNull()
+            )
 
             navigations.remove(newOrtModel)?.close()
             newOrtModel.close()
@@ -200,9 +201,8 @@ class WorkbenchController {
                 withContext(Dispatchers.Main) { navigations.remove(it)?.close() }
                 it.close()
 
-                if (ortModel.value?.info?.value == ortModelInfo) {
-                    _ortModel.value = _ortModels.value.firstOrNull()
-                }
+                // Only change the selection if the closed model is still selected.
+                _ortModel.compareAndSet(expect = it, update = _ortModels.value.firstOrNull())
             }
         }
     }
