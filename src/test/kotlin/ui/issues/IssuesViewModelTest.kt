@@ -4,7 +4,9 @@ import io.kotest.core.spec.style.WordSpec
 import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactly
 import io.kotest.matchers.collections.shouldBeSingle
+import io.kotest.matchers.collections.shouldBeSingleton
 import io.kotest.matchers.should
+import io.kotest.matchers.shouldBe
 
 import org.ossreviewtoolkit.workbench.awaitValueOfType
 import org.ossreviewtoolkit.workbench.createTestOrtModel
@@ -17,9 +19,12 @@ class IssuesViewModelTest : WordSpec({
 
             val state = viewModel.awaitFilterOptions()
 
-            state.issues.map { it.id to it.message } should containExactly(
-                libBId to "Could not resolve the POM of lib-b."
-            )
+            state.issues shouldBeSingleton {
+                it.id shouldBe libBId
+                it.message shouldBe "Could not resolve the POM of lib-b."
+                it.affectedPath shouldBe "lib-b/pom.xml"
+            }
+
             state.filter.identifier.options should containExactly(libBId)
         }
 

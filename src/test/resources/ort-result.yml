@@ -141,6 +141,7 @@ analyzer:
         source: "Maven"
         message: "Could not resolve the POM of lib-b."
         severity: "WARNING"
+        affected_path: "lib-b/pom.xml"
 scanner:
   start_time: "2026-01-01T00:00:00Z"
   end_time: "2026-01-01T00:00:00Z"
