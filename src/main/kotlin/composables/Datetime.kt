@@ -10,17 +10,13 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/**
- * Display the provided [instant] as localized date time using the provided [formatStyle].
- */
+/** Display the provided [instant] as localized date time using the provided [formatStyle]. */
 @Composable
 fun Datetime(instant: Instant, formatStyle: FormatStyle = FormatStyle.MEDIUM) {
     Text(rememberFormattedDatetime(instant, formatStyle))
 }
 
-/**
- * Format and remember the provided [instant] as a localized date time using the provided [formatStyle].
- */
+/** Format and remember the provided [instant] as a localized date time using the provided [formatStyle]. */
 @Composable
 fun rememberFormattedDatetime(instant: Instant, formatStyle: FormatStyle = FormatStyle.MEDIUM): String {
     val formatter = remember(formatStyle) { DateTimeFormatter.ofLocalizedDateTime(formatStyle) }

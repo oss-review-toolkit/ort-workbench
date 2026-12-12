@@ -83,3 +83,5 @@ ORT:
     active: true
   OrtPackageNaming:
     active: true
+  OrtSingleLineKDoc:
+    active: true

@@ -8,9 +8,7 @@ import androidx.compose.ui.unit.dp
 import com.seanproctor.datatable.DataColumn
 import com.seanproctor.datatable.material3.DataTable
 
-/**
- * A [DataTable] with two columns.
- */
+/** A [DataTable] with two columns. */
 @Composable
 fun TwoColumnTable(headers: Pair<String, String>, data: Map<String, String>) {
     DataTable(
