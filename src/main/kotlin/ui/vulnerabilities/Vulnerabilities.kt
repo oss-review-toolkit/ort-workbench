@@ -185,7 +185,7 @@ fun VulnerabilitiesFilterPanel(
 
 @Composable
 @Preview
-fun VulnerabilitiesFilterPanelPreview() {
+private fun VulnerabilitiesFilterPanelPreview() {
     Preview {
         VulnerabilitiesFilterPanel(
             visible = true,

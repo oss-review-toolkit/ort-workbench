@@ -16,7 +16,7 @@ fun ErrorCard(message: String) {
 
 @Composable
 @Preview
-fun ErrorCardPreview() {
+private fun ErrorCardPreview() {
     Preview {
         ErrorCard("Some error message.")
     }
