@@ -5,7 +5,7 @@ import java.io.File
 import java.net.URI
 
 fun browseDirectory(file: File) {
-    Desktop.getDesktop().apply {
+    with(Desktop.getDesktop()) {
         runCatching {
             if (isSupported(Desktop.Action.BROWSE_FILE_DIR)) {
                 browseFileDirectory(file)
@@ -19,7 +19,7 @@ fun browseDirectory(file: File) {
 }
 
 fun editFile(file: File) {
-    Desktop.getDesktop().apply {
+    with(Desktop.getDesktop()) {
         runCatching {
             if (isSupported(Desktop.Action.EDIT)) {
                 edit(file)
@@ -37,7 +37,7 @@ fun editFile(file: File) {
 fun openUrlInBrowser(url: String) {
     runCatching {
         val uri = URI(url)
-        Desktop.getDesktop().apply {
+        with(Desktop.getDesktop()) {
             if (isSupported(Desktop.Action.BROWSE)) {
                 browse(uri)
             }
