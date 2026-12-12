@@ -112,6 +112,11 @@ class WorkbenchController {
         }
     }
 
+    /** Open the ORT result [files] one after another, without waiting for them to be loaded. */
+    fun openOrtResults(files: List<File>) {
+        scope.launch { files.forEach { openOrtResult(it) } }
+    }
+
     suspend fun openOrtResult(file: File) {
         val filePath = file.absolutePath
         val previousOrtModel = ortModel.value
