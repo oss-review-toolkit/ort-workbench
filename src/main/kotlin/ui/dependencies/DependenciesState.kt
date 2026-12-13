@@ -57,7 +57,18 @@ sealed interface DependenciesState {
 
         fun updateSearch(search: String) {
             this.search = search
-            searchCurrentHit = 0
+            findSearchHits()
+
+            searchCurrentHit = if (_searchHits.isEmpty()) -1 else 0
+
+            if (searchCurrentHit >= 0) {
+                val item = treeState.items[searchHits[searchCurrentHit]]
+                treeState.expandItem(item.index)
+                treeState.selectItem(item, isAutoSelected = true)
+            }
+        }
+
+        private fun findSearchHits() {
             _searchHits.clear()
 
             if (search.isNotBlank()) {
@@ -66,14 +77,6 @@ sealed interface DependenciesState {
                 _searchHits += treeState.items.mapIndexedNotNull { index, item ->
                     if (item.node.value.name.contains(trimmedSearch, ignoreCase = true)) index else null
                 }
-            }
-
-            searchCurrentHit = if (_searchHits.isEmpty()) -1 else 0
-
-            if (searchCurrentHit >= 0) {
-                val item = treeState.items[searchHits[searchCurrentHit]]
-                treeState.expandItem(item.index)
-                treeState.selectItem(item, isAutoSelected = true)
             }
         }
     }
