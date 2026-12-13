@@ -31,7 +31,7 @@ class DependenciesViewModel(private val ortModel: OrtModel) : ViewModel() {
                 withContext(Dispatchers.Main) {
                     val oldState = state.value
                     if (oldState is DependenciesState.Success) {
-                        oldState.treeState.updateNodes(dependencyNodes)
+                        oldState.updateNodes(dependencyNodes)
                     } else {
                         _state.value = DependenciesState.Success(dependencyNodes)
                     }

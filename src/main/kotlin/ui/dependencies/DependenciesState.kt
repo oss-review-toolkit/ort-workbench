@@ -55,6 +55,18 @@ sealed interface DependenciesState {
             }
         }
 
+        /**
+         * Replace the nodes of the tree and find the hits of the current [search] in the new nodes. The selected item
+         * stays the current hit if it is still a hit, otherwise there is no current hit until the next or previous
+         * hit is selected.
+         */
+        fun updateNodes(rootNodes: List<TreeNode<DependencyTreeItem>>) {
+            treeState.updateNodes(rootNodes)
+            findSearchHits()
+
+            searchCurrentHit = treeState.selectedItem?.let { searchHits.indexOf(it.index) } ?: -1
+        }
+
         fun updateSearch(search: String) {
             this.search = search
             findSearchHits()

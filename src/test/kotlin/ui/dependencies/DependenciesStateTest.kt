@@ -214,6 +214,65 @@ class DependenciesStateTest : WordSpec({
             state.treeState.selectedItem shouldBe null
         }
     }
+
+    "updateNodes()" should {
+        "find the hits of the current search in the new nodes" {
+            val state = DependenciesState.Success(createTree())
+            state.updateSearch("leaf")
+
+            state.updateNodes(listOf(node("root-b", node("leaf-y"))))
+
+            state.searchHits should containExactly(1)
+            state.treeState.selectedItem shouldBe null
+            state.searchCurrentHit shouldBe -1
+        }
+
+        "keep the selected item as the current hit if it is still a hit" {
+            val state = DependenciesState.Success(createTree())
+            state.updateSearch("leaf")
+            state.selectNextSearchHit()
+
+            state.updateNodes(listOf(node("root-b", node("leaf-y")), node("root-c", node("leaf-z"))))
+
+            state.searchHits should containExactly(1, 3)
+            state.searchCurrentHit shouldBe 0
+            state.treeState.selectedItem?.key shouldBe LEAF_Y
+        }
+
+        "select and reveal the hits in the new nodes" {
+            val state = DependenciesState.Success(createTree())
+            state.updateSearch("leaf")
+
+            state.updateNodes(listOf(node("root-b", node("leaf-y")), node("root-c", node("leaf-z"))))
+            state.selectNextSearchHit()
+            state.selectNextSearchHit()
+
+            state.searchCurrentHit shouldBe 1
+            state.treeState.selectedItem?.key shouldBe "root-c|leaf-z"
+            state.treeState.visibleItems.keys() should contain("root-c|leaf-z")
+        }
+
+        "select the last hit in the new nodes as the previous hit" {
+            val state = DependenciesState.Success(createTree())
+            state.updateSearch("leaf")
+
+            state.updateNodes(listOf(node("root-b", node("leaf-y"))))
+            state.selectPreviousSearchHit()
+
+            state.searchCurrentHit shouldBe 0
+            state.treeState.selectedItem?.key shouldBe LEAF_Y
+            state.treeState.visibleItems.keys() should contain(LEAF_Y)
+        }
+
+        "find no hits if there is no search" {
+            val state = DependenciesState.Success(createTree())
+
+            state.updateNodes(listOf(node("root-b", node("leaf-y"))))
+
+            state.searchHits should beEmpty()
+            state.searchCurrentHit shouldBe -1
+        }
+    }
 })
 
 private const val ROOT_B = "root-b"
