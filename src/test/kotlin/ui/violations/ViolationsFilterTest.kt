@@ -32,11 +32,22 @@ class ViolationsFilterTest : WordSpec({
             ViolationsFilter(license = selected(mit)).check(violation.copy(license = null)) shouldBe false
         }
 
-        // Disabled because of a bug: `check()` compares the selected license source to the whole set of license
-        // sources with `matchValue()`, so the license source filter never matches any violation.
-        "match a violation that has the selected license source".config(enabled = false) {
+        "match a violation that has the selected license source" {
             ViolationsFilter(licenseSource = selected(LicenseSource.DECLARED)).check(violation) shouldBe true
             ViolationsFilter(licenseSource = selected(LicenseSource.DETECTED)).check(violation) shouldBe false
+        }
+
+        "match a violation that has the selected license source among others" {
+            val sources = violation.copy(licenseSources = setOf(LicenseSource.DECLARED, LicenseSource.DETECTED))
+
+            ViolationsFilter(licenseSource = selected(LicenseSource.DETECTED)).check(sources) shouldBe true
+            ViolationsFilter(licenseSource = selected(LicenseSource.CONCLUDED)).check(sources) shouldBe false
+        }
+
+        "not match a violation without license sources if a license source is selected" {
+            val noSources = violation.copy(licenseSources = emptySet())
+
+            ViolationsFilter(licenseSource = selected(LicenseSource.DECLARED)).check(noSources) shouldBe false
         }
 
         "match the resolution status" {
