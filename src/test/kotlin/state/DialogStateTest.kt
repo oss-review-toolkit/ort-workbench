@@ -47,20 +47,19 @@ class DialogStateTest : WordSpec({
             state.isAwaiting shouldBe false
         }
 
-        "pass the result only to the newest call if it is called several times" {
+        "cancel an older call if it is called again" {
             val state = DialogState<String>()
 
             val olderJob = launch(start = CoroutineStart.UNDISPATCHED) { state.awaitResult() }
             val newerResult = async(start = CoroutineStart.UNDISPATCHED) { state.awaitResult() }
+            olderJob.join()
+
+            olderJob.isCancelled shouldBe true
+            state.isAwaiting shouldBe true
 
             state.onResult("result")
 
             newerResult.await() shouldBe "result"
-            olderJob.isActive shouldBe true
-            state.isAwaiting shouldBe false
-
-            olderJob.cancelAndJoin()
-
             state.isAwaiting shouldBe false
         }
     }
