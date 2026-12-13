@@ -517,14 +517,24 @@ class TreeStateTest : WordSpec({
             state.selectedItem shouldBe null
         }
 
-        "not change whether the selected item was selected automatically" {
+        "keep whether the selected item was selected automatically if it still exists" {
+            val state = TreeState(createTree())
+            state.selectItem(state.item(ROOT_B), isAutoSelected = true)
+
+            state.updateNodes(createTree())
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
+            state.isItemAutoSelected shouldBe true
+        }
+
+        "reset whether the selected item was selected automatically if it does not exist anymore" {
             val state = TreeState(createTree())
             state.selectItem(state.item(ROOT_B), isAutoSelected = true)
 
             state.updateNodes(listOf(node("root-a")))
 
             state.selectedItem shouldBe null
-            state.isItemAutoSelected shouldBe true
+            state.isItemAutoSelected shouldBe false
         }
 
         "remove all items if there are no new nodes" {

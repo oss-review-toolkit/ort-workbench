@@ -164,6 +164,7 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         items = newItems
         selectedItem?.let { item ->
             selectedItem = items.find { it.key == item.key }
+            if (selectedItem == null) isItemAutoSelected = false
         }
 
         updateVisibleItems()
