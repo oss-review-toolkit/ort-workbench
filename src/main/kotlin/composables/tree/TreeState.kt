@@ -99,9 +99,17 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         }
     }
 
+    /**
+     * Collapse the selected item if it is expanded and has children. Otherwise, select its parent, like in the trees
+     * of file managers and IDEs.
+     */
     fun collapseSelectedItem() {
         selectedItem?.let {
-            if (it.expanded) toggleExpanded(it)
+            if (it.expanded && it.node.children.isNotEmpty()) {
+                toggleExpanded(it)
+            } else {
+                getItemParent(it)?.let { parent -> selectedItem = parent }
+            }
         }
     }
 

@@ -394,23 +394,36 @@ class TreeStateTest : WordSpec({
             state.visibleItems.keys() should containExactly(ROOT_A, ROOT_B, B1)
         }
 
-        "keep a collapsed item collapsed" {
+        "select the parent of a collapsed item" {
             val state = TreeState(createTree())
-            state.selectItem(state.item(ROOT_A), isAutoSelected = false)
+            state.toggleExpanded(state.item(ROOT_A))
+            state.selectItem(state.item(A1), isAutoSelected = false)
 
             state.collapseSelectedItem()
 
-            state.item(ROOT_A).expanded shouldBe false
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_A))
+            state.item(A1).expanded shouldBe false
+            state.item(ROOT_A).expanded shouldBe true
         }
 
-        "not select the parent of a selected item without children" {
+        "select the parent of an item without children" {
             val state = TreeState(createTree(), startExpanded = true)
             state.selectItem(state.item(B1), isAutoSelected = false)
 
             state.collapseSelectedItem()
 
-            state.selectedItem should beTheSameInstanceAs(state.item(B1))
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
             state.item(ROOT_B).expanded shouldBe true
+        }
+
+        "keep a collapsed root item selected and collapsed" {
+            val state = TreeState(createTree())
+            state.selectItem(state.item(ROOT_A), isAutoSelected = false)
+
+            state.collapseSelectedItem()
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_A))
+            state.item(ROOT_A).expanded shouldBe false
         }
 
         "do nothing if no item is selected" {
