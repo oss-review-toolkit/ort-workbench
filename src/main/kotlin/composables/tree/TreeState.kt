@@ -49,6 +49,12 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         }
     }
 
+    /** Select the [item] because of a user action, like a key press, so that the item is not auto-selected. */
+    private fun selectItemManually(item: TreeItem<VALUE>) {
+        selectedItem = item
+        isItemAutoSelected = false
+    }
+
     fun selectNextItem() {
         if (selectedItem != null) {
             val newIndex = visibleItems.indexOf(selectedItem) + 1
@@ -86,10 +92,7 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         updateVisibleItems()
 
         selectedItem?.let { selected ->
-            if (!item.expanded && isAncestor(item, selected)) {
-                selectedItem = item
-                isItemAutoSelected = false
-            }
+            if (!item.expanded && isAncestor(item, selected)) selectItemManually(item)
         }
     }
 
