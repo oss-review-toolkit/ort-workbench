@@ -42,6 +42,20 @@ class TreeTest : WordSpec({
             }
         }
 
+        "not scroll a visible item to the top if it is selected after an automatically selected item" {
+            runComposeUiTest {
+                val (state, listState) = setTreeContent()
+                runOnIdle { state.selectItem(state.items[20], isAutoSelected = true) }
+                waitForIdle()
+
+                runOnIdle { state.selectNextItem() }
+                waitForIdle()
+
+                listState.firstVisibleItemIndex shouldBe 20
+                listState.firstVisibleItemScrollOffset shouldBe 0
+            }
+        }
+
         "scroll the next item only until it is fully visible at the bottom" {
             runComposeUiTest {
                 val (state, listState) = setTreeContent()

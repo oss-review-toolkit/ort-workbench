@@ -289,14 +289,14 @@ class TreeStateTest : WordSpec({
             state.selectedItem should beTheSameInstanceAs(state.item(ROOT_A))
         }
 
-        "not change whether the item was selected automatically" {
+        "not treat the item as selected automatically" {
             val state = TreeState(createTree())
             state.selectItem(state.item(ROOT_A), isAutoSelected = true)
 
             state.selectNextItem()
 
             state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
-            state.isItemAutoSelected shouldBe true
+            state.isItemAutoSelected shouldBe false
         }
 
         "do nothing for an empty tree" {
@@ -334,6 +334,16 @@ class TreeStateTest : WordSpec({
             state.selectPreviousItem()
 
             state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
+        }
+
+        "not treat the item as selected automatically" {
+            val state = TreeState(createTree())
+            state.selectItem(state.item(ROOT_B), isAutoSelected = true)
+
+            state.selectPreviousItem()
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_A))
+            state.isItemAutoSelected shouldBe false
         }
 
         "select the last visible item if the selected item is hidden" {
@@ -414,6 +424,16 @@ class TreeStateTest : WordSpec({
 
             state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
             state.item(ROOT_B).expanded shouldBe true
+        }
+
+        "not treat the parent as selected automatically" {
+            val state = TreeState(createTree(), startExpanded = true)
+            state.selectItem(state.item(B1), isAutoSelected = true)
+
+            state.collapseSelectedItem()
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
+            state.isItemAutoSelected shouldBe false
         }
 
         "keep a collapsed root item selected and collapsed" {

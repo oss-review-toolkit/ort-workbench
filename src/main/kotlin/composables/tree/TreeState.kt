@@ -59,13 +59,15 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         if (selectedItem != null) {
             val newIndex = visibleItems.indexOf(selectedItem) + 1
 
-            selectedItem = if (newIndex < visibleItems.size) {
-                visibleItems[newIndex]
-            } else {
-                visibleItems.first()
-            }
+            selectItemManually(
+                if (newIndex < visibleItems.size) {
+                    visibleItems[newIndex]
+                } else {
+                    visibleItems.first()
+                }
+            )
         } else if (visibleItems.isNotEmpty()) {
-            selectedItem = visibleItems[0]
+            selectItemManually(visibleItems[0])
         }
     }
 
@@ -73,13 +75,15 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         if (selectedItem != null) {
             val newIndex = visibleItems.indexOf(selectedItem) - 1
 
-            selectedItem = if (newIndex < 0) {
-                visibleItems.last()
-            } else {
-                visibleItems[newIndex]
-            }
+            selectItemManually(
+                if (newIndex < 0) {
+                    visibleItems.last()
+                } else {
+                    visibleItems[newIndex]
+                }
+            )
         } else if (visibleItems.isNotEmpty()) {
-            selectedItem = visibleItems.last()
+            selectItemManually(visibleItems.last())
         }
     }
 
@@ -111,7 +115,7 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
             if (it.expanded && it.node.children.isNotEmpty()) {
                 toggleExpanded(it)
             } else {
-                getItemParent(it)?.let { parent -> selectedItem = parent }
+                getItemParent(it)?.let { parent -> selectItemManually(parent) }
             }
         }
     }
