@@ -167,8 +167,14 @@ class FilterMatchersTest : WordSpec({
             matchStringContains("lib") shouldBe false
         }
 
-        "not trim the filter" {
-            matchStringContains(" lib", "lib-a") shouldBe false
+        "ignore leading and trailing whitespace of the filter" {
+            matchStringContains(" lib ", "lib-a") shouldBe true
+            matchStringContains("lib-a ", "lib-b") shouldBe false
+        }
+
+        "match any values if the filter is blank" {
+            matchStringContains("  ", "lib-a") shouldBe true
+            matchStringContains(" ") shouldBe true
         }
     }
 
@@ -184,6 +190,15 @@ class FilterMatchersTest : WordSpec({
 
         "ignore the case" {
             matchStringContains("LIB", listOf("lib-a")) shouldBe true
+        }
+
+        "ignore leading and trailing whitespace of the filter" {
+            matchStringContains(" lib ", listOf("lib-a")) shouldBe true
+        }
+
+        "match any values if the filter is blank" {
+            matchStringContains("  ", listOf("lib-a")) shouldBe true
+            matchStringContains(" ", emptyList()) shouldBe true
         }
 
         "not match if no value contains the filter" {
