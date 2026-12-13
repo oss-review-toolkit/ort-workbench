@@ -103,34 +103,23 @@ class PackagesFilterTest : WordSpec({
             noVulnerabilities.check(createPackageInfo()) shouldBe true
         }
 
-        "treat a package as excluded only if all references or all their scopes are excluded" {
+        "match the exclusion status" {
+            val excludedPackage = createPackageInfo(isExcluded = true)
             val excluded = PackagesFilter(exclusionStatus = selected(ExclusionStatus.EXCLUDED))
             val included = PackagesFilter(exclusionStatus = selected(ExclusionStatus.INCLUDED))
 
-            val excludedProject = createPackageInfo(
-                references = listOf(DependencyReference(projectId, isExcluded = true, listOf(compileScope)))
-            )
-            val excludedScopes = createPackageInfo(
-                references = listOf(DependencyReference(projectId, isExcluded = false, listOf(excludedTestScope)))
-            )
-            val partlyExcluded = createPackageInfo(
-                references = listOf(
-                    DependencyReference(projectId, isExcluded = true, listOf(compileScope)),
-                    DependencyReference(otherId, isExcluded = false, listOf(compileScope, excludedTestScope))
-                )
-            )
-
-            excluded.check(excludedProject) shouldBe true
-            excluded.check(excludedScopes) shouldBe true
-            excluded.check(partlyExcluded) shouldBe false
-            included.check(partlyExcluded) shouldBe true
+            excluded.check(excludedPackage) shouldBe true
+            excluded.check(createPackageInfo()) shouldBe false
+            included.check(excludedPackage) shouldBe false
+            included.check(createPackageInfo()) shouldBe true
         }
 
-        "treat a package without references as excluded" {
-            val pkg = createPackageInfo(references = emptyList())
+        "match the exclusion status independently of the references" {
+            // Projects have no references unless other projects depend on them.
+            val project = createPackageInfo(id = projectId, references = emptyList())
 
-            PackagesFilter(exclusionStatus = selected(ExclusionStatus.EXCLUDED)).check(pkg) shouldBe true
-            PackagesFilter(exclusionStatus = selected(ExclusionStatus.INCLUDED)).check(pkg) shouldBe false
+            PackagesFilter(exclusionStatus = selected(ExclusionStatus.EXCLUDED)).check(project) shouldBe false
+            PackagesFilter(exclusionStatus = selected(ExclusionStatus.INCLUDED)).check(project) shouldBe true
         }
 
         "require all filters to match" {
@@ -186,6 +175,7 @@ private fun createPackageInfo(
     references: List<DependencyReference> = listOf(
         DependencyReference(projectId, isExcluded = false, listOf(compileScope, excludedTestScope))
     ),
+    isExcluded: Boolean = false,
     issues: List<ResolvedIssue> = emptyList(),
     violations: List<ResolvedRuleViolation> = emptyList(),
     vulnerabilities: List<ResolvedVulnerability> = emptyList()
@@ -193,6 +183,7 @@ private fun createPackageInfo(
     curatedPackage = CuratedPackage(Package.EMPTY.copy(id = id)),
     resolvedLicenseInfo = createResolvedLicenseInfo(id, mit),
     references = references,
+    isExcluded = isExcluded,
     issues = issues,
     violations = violations,
     vulnerabilities = vulnerabilities,
