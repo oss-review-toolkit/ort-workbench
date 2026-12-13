@@ -78,6 +78,53 @@ class TreeStateTest : WordSpec({
             state.visibleItems.keys() should containExactly(ROOT_A, A1, A1_X, ROOT_B, B1)
         }
 
+        "select the collapsed item if the selected item is one of its descendants" {
+            val state = TreeState(createTree(), startExpanded = true)
+            state.selectItem(state.item(A1_X), isAutoSelected = true)
+
+            state.toggleExpanded(state.item(ROOT_A))
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_A))
+            state.isItemAutoSelected shouldBe false
+        }
+
+        "keep the selected item if it is not a descendant of the collapsed item" {
+            val state = TreeState(createTree(), startExpanded = true)
+            state.selectItem(state.item(B1), isAutoSelected = false)
+
+            state.toggleExpanded(state.item(ROOT_A))
+
+            state.selectedItem should beTheSameInstanceAs(state.item(B1))
+        }
+
+        "keep the selected item if it is the collapsed item" {
+            val state = TreeState(createTree(), startExpanded = true)
+            state.selectItem(state.item(A1), isAutoSelected = false)
+
+            state.toggleExpanded(state.item(A1))
+
+            state.selectedItem should beTheSameInstanceAs(state.item(A1))
+        }
+
+        "keep the selected item if an item is expanded" {
+            val state = TreeState(createTree())
+            state.selectItem(state.item(A1_X), isAutoSelected = false)
+
+            state.toggleExpanded(state.item(ROOT_A))
+
+            state.selectedItem should beTheSameInstanceAs(state.item(A1_X))
+        }
+
+        "continue after the collapsed item when the next item is selected" {
+            val state = TreeState(createTree(), startExpanded = true)
+            state.selectItem(state.item(A1), isAutoSelected = false)
+
+            state.toggleExpanded(state.item(ROOT_A))
+            state.selectNextItem()
+
+            state.selectedItem should beTheSameInstanceAs(state.item(ROOT_B))
+        }
+
         "expand an item without children" {
             val state = TreeState(createTree())
 

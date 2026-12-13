@@ -77,9 +77,20 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         }
     }
 
+    /**
+     * Expand or collapse the [item]. If collapsing the item hides the selected item, select the collapsed item
+     * instead, so that the selection stays visible.
+     */
     fun toggleExpanded(item: TreeItem<VALUE>) {
         item.expanded = !item.expanded
         updateVisibleItems()
+
+        selectedItem?.let { selected ->
+            if (!item.expanded && isAncestor(item, selected)) {
+                selectedItem = item
+                isItemAutoSelected = false
+            }
+        }
     }
 
     fun expandSelectedItem() {
@@ -102,6 +113,17 @@ class TreeState<VALUE>(private var roots: List<TreeNode<VALUE>>, startExpanded: 
         }
 
         return null
+    }
+
+    private fun isAncestor(ancestor: TreeItem<VALUE>, item: TreeItem<VALUE>): Boolean {
+        var parent = getItemParent(item)
+
+        while (parent != null) {
+            if (parent == ancestor) return true
+            parent = getItemParent(parent)
+        }
+
+        return false
     }
 
     fun expandItem(itemIndex: Int) {
