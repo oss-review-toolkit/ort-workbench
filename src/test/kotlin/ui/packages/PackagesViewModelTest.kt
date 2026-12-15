@@ -1,6 +1,7 @@
 package org.ossreviewtoolkit.workbench.ui.packages
 
 import io.kotest.core.spec.style.WordSpec
+import io.kotest.matchers.collections.beEmpty
 import io.kotest.matchers.collections.containExactly
 import io.kotest.matchers.collections.haveSize
 import io.kotest.matchers.should
@@ -37,6 +38,32 @@ class PackagesViewModelTest : WordSpec({
             }
 
             state.packages.map { it.curatedPackage.metadata.id } should containExactly(libCId)
+        }
+
+        "contain the project if only included packages are shown" {
+            val viewModel = PackagesViewModel(createTestOrtModel())
+            viewModel.awaitFilterOptions()
+
+            viewModel.updateExclusionStatusFilter(ExclusionStatus.INCLUDED)
+
+            val state = viewModel.state.awaitValueOfType<PackagesState.Success> {
+                it.filter.exclusionStatus.selectedItem == ExclusionStatus.INCLUDED
+            }
+
+            state.packages.map { it.curatedPackage.metadata.id } should containExactly(appId, libAId, libBId, libCId)
+        }
+
+        "not contain the project if only excluded packages are shown" {
+            val viewModel = PackagesViewModel(createTestOrtModel())
+            viewModel.awaitFilterOptions()
+
+            viewModel.updateExclusionStatusFilter(ExclusionStatus.EXCLUDED)
+
+            val state = viewModel.state.awaitValueOfType<PackagesState.Success> {
+                it.filter.exclusionStatus.selectedItem == ExclusionStatus.EXCLUDED
+            }
+
+            state.packages should beEmpty()
         }
     }
 })

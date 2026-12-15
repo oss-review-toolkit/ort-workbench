@@ -17,6 +17,7 @@ import org.ossreviewtoolkit.workbench.model.FilterData
 import org.ossreviewtoolkit.workbench.model.OrtModel
 import org.ossreviewtoolkit.workbench.model.ResolutionStatus
 import org.ossreviewtoolkit.workbench.model.ResolvedRuleViolation
+import org.ossreviewtoolkit.workbench.utils.matchAnyValue
 import org.ossreviewtoolkit.workbench.utils.matchResolutionStatus
 import org.ossreviewtoolkit.workbench.utils.matchString
 import org.ossreviewtoolkit.workbench.utils.matchStringContains
@@ -102,7 +103,7 @@ data class ViolationsFilter(
     fun check(violation: ResolvedRuleViolation) =
         matchValue(identifier.selectedItem, violation.pkg)
             && matchValue(license.selectedItem, violation.license)
-            && matchValue(licenseSource.selectedItem, violation.licenseSources)
+            && matchAnyValue(licenseSource.selectedItem, violation.licenseSources)
             && matchResolutionStatus(resolutionStatus.selectedItem, violation.resolutions)
             && matchString(rule.selectedItem, violation.rule)
             && matchValue(severity.selectedItem, violation.severity)

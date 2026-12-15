@@ -1,6 +1,8 @@
 package org.ossreviewtoolkit.workbench.composables.tree
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -103,11 +105,17 @@ fun <VALUE> Tree(
             else -> false
         }
 
-    if (state.isItemAutoSelected) {
-        val selectedItemIndex = state.visibleItems.indexOf(state.selectedItem)
-        if (selectedItemIndex >= 0) {
-            LaunchedEffect(selectedItemIndex) {
+    val selectedItemIndex = state.visibleItems.indexOf(state.selectedItem)
+    if (selectedItemIndex >= 0) {
+        val isItemAutoSelected = state.isItemAutoSelected
+
+        LaunchedEffect(selectedItemIndex, isItemAutoSelected) {
+            // Show an item that was selected automatically, like a search hit, at the top. Only scroll to an item that
+            // was selected by the user, like with the arrow keys, if it is not fully visible.
+            if (isItemAutoSelected) {
                 listState.animateScrollToItem(selectedItemIndex)
+            } else {
+                listState.scrollIntoView(selectedItemIndex)
             }
         }
     }
@@ -144,6 +152,45 @@ fun <VALUE> Tree(
                 }
             }
         }
+    }
+}
+
+/**
+ * Scroll as little as possible to make the item at [index] fully visible, and do not scroll if it already is. An item
+ * above the viewport is shown at the top, an item below the viewport at the bottom. If the item is larger than the
+ * viewport, its top is shown.
+ */
+private suspend fun LazyListState.scrollIntoView(index: Int) {
+    val visibleItems = layoutInfo.visibleItemsInfo
+    if (visibleItems.isEmpty()) return
+
+    val isLaidOut = visibleItems.any { it.index == index }
+
+    if (!isLaidOut && index < visibleItems.first().index) {
+        animateScrollToItem(index)
+    } else {
+        // Items below the viewport are not laid out, so their size is unknown. Jump to such an item to lay it out, and
+        // then align it with the end of the viewport, before the next frame is drawn.
+        if (!isLaidOut) scrollToItem(index)
+        alignWithViewport(index, alignEnd = !isLaidOut)
+    }
+}
+
+/**
+ * Scroll the laid out item at [index] by the exact distance needed to make it fully visible. If [alignEnd] is true,
+ * align it with the end of the viewport without an animation, even if it is already fully visible.
+ */
+private suspend fun LazyListState.alignWithViewport(index: Int, alignEnd: Boolean) {
+    val item = layoutInfo.visibleItemsInfo.find { it.index == index } ?: return
+    val viewportStart = layoutInfo.viewportStartOffset
+    val viewportEnd = layoutInfo.viewportEndOffset
+    val distanceToStart = item.offset - viewportStart
+    val distanceToEnd = item.offset + item.size - viewportEnd
+
+    when {
+        alignEnd -> scrollBy(minOf(distanceToStart, distanceToEnd).toFloat())
+        distanceToStart < 0 -> animateScrollBy(distanceToStart.toFloat())
+        distanceToEnd > 0 -> animateScrollBy(minOf(distanceToStart, distanceToEnd).toFloat())
     }
 }
 

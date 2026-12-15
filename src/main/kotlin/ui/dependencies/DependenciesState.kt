@@ -55,9 +55,32 @@ sealed interface DependenciesState {
             }
         }
 
+        /**
+         * Replace the nodes of the tree and find the hits of the current [search] in the new nodes. The selected item
+         * stays the current hit if it is still a hit, otherwise there is no current hit until the next or previous
+         * hit is selected.
+         */
+        fun updateNodes(rootNodes: List<TreeNode<DependencyTreeItem>>) {
+            treeState.updateNodes(rootNodes)
+            findSearchHits()
+
+            searchCurrentHit = treeState.selectedItem?.let { searchHits.indexOf(it.index) } ?: -1
+        }
+
         fun updateSearch(search: String) {
             this.search = search
-            searchCurrentHit = 0
+            findSearchHits()
+
+            searchCurrentHit = if (_searchHits.isEmpty()) -1 else 0
+
+            if (searchCurrentHit >= 0) {
+                val item = treeState.items[searchHits[searchCurrentHit]]
+                treeState.expandItem(item.index)
+                treeState.selectItem(item, isAutoSelected = true)
+            }
+        }
+
+        private fun findSearchHits() {
             _searchHits.clear()
 
             if (search.isNotBlank()) {
@@ -66,14 +89,6 @@ sealed interface DependenciesState {
                 _searchHits += treeState.items.mapIndexedNotNull { index, item ->
                     if (item.node.value.name.contains(trimmedSearch, ignoreCase = true)) index else null
                 }
-            }
-
-            searchCurrentHit = if (_searchHits.isEmpty()) -1 else 0
-
-            if (searchCurrentHit >= 0) {
-                val item = treeState.items[searchHits[searchCurrentHit]]
-                treeState.expandItem(item.index)
-                treeState.selectItem(item, isAutoSelected = true)
             }
         }
     }

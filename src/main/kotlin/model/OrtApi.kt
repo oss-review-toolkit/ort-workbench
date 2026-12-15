@@ -196,6 +196,12 @@ class OrtApi(
 
     fun getScanResults(id: Identifier): List<ScanResult> = result.getScanResultsForId(id)
 
+    /**
+     * Return whether the project or package with the [id] is excluded. A project is excluded if it is excluded itself
+     * and all dependencies on it are excluded, a package is excluded if all dependencies on it are excluded.
+     */
+    fun isExcluded(id: Identifier): Boolean = result.isExcluded(id)
+
     fun getViolations(): List<ResolvedRuleViolation> = result.getRuleViolations().toViolations(resolutionProvider)
 
     fun getVulnerabilities(): List<ResolvedVulnerability> =

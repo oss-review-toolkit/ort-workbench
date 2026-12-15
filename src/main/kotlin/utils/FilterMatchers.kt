@@ -38,11 +38,16 @@ fun matchString(filter: String?, vararg values: String) = filter.isNullOrEmpty()
 
 fun matchString(filter: String?, values: Collection<String>) = filter.isNullOrEmpty() || filter in values
 
-fun matchStringContains(filter: String?, vararg values: String) =
-    filter.isNullOrEmpty() || values.any { it.contains(filter, ignoreCase = true) }
+fun matchStringContains(filter: String?, vararg values: String) = matchStringContains(filter, values.asList())
 
-fun matchStringContains(filter: String?, values: List<String>) =
-    filter.isNullOrEmpty() || values.any { it.contains(filter, ignoreCase = true) }
+/**
+ * Return whether any of the [values] contains the [filter], ignoring the case and leading or trailing whitespace of
+ * the filter. A null or blank filter matches any values.
+ */
+fun matchStringContains(filter: String?, values: List<String>): Boolean {
+    val trimmedFilter = filter?.trim()
+    return trimmedFilter.isNullOrEmpty() || values.any { it.contains(trimmedFilter, ignoreCase = true) }
+}
 
 fun <T> matchValue(filter: T?, value: T) = filter == null || filter == value
 

@@ -60,6 +60,7 @@ class PackagesViewModel(private val ortModel: OrtModel) : ViewModel() {
                         curatedPackage = pkg,
                         resolvedLicenseInfo = api.getResolvedLicense(pkg.metadata.id),
                         references = references,
+                        isExcluded = api.isExcluded(pkg.metadata.id),
                         issues = issues,
                         violations = violations,
                         vulnerabilities = vulnerabilities,
@@ -150,13 +151,12 @@ data class PackageInfo(
     val curatedPackage: CuratedPackage,
     val resolvedLicenseInfo: ResolvedLicenseInfo,
     val references: List<DependencyReference>,
+    val isExcluded: Boolean,
     val issues: List<ResolvedIssue>,
     val violations: List<ResolvedRuleViolation>,
     val vulnerabilities: List<ResolvedVulnerability>,
     val scanResultInfos: List<ScanResultInfo>
-) {
-    fun isExcluded() = references.all { reference -> reference.isExcluded || reference.scopes.all { it.isExcluded } }
-}
+)
 
 data class ScanResultInfo(
     val scanner: ScannerDetails,
@@ -185,7 +185,7 @@ data class PackagesFilter(
             && matchIssueStatus(issueStatus.selectedItem, pkg.issues)
             && matchViolationStatus(violationStatus.selectedItem, pkg.violations)
             && matchVulnerabilityStatus(vulnerabilityStatus.selectedItem, pkg.vulnerabilities)
-            && matchExclusionStatus(exclusionStatus.selectedItem, pkg.isExcluded())
+            && matchExclusionStatus(exclusionStatus.selectedItem, pkg.isExcluded)
 
     fun updateOptions(
         types: List<String>,

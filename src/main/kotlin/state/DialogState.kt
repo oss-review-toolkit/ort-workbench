@@ -11,8 +11,13 @@ class DialogState<T> {
 
     val isAwaiting get() = onResult != null
 
+    /**
+     * Wait for the result passed to [onResult]. If a result is already awaited, the older call is cancelled, so that
+     * only the newest call receives the result and the older one does not wait forever.
+     */
     suspend fun awaitResult(): T {
         val deferred = CompletableDeferred<T>()
+        onResult?.cancel()
         onResult = deferred
 
         return try {
